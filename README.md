@@ -1,6 +1,6 @@
 # Detecção de ataques de apresentação facial com a base OULU-NPU
 
-Projeto de Engenharia de Software. Vamos usar a base **OULU-NPU** para estudar três algoritmos de leitura facial voltados a *anti-spoofing*: distinguir um rosto real de uma foto impressa ou de um vídeo reproduzido em uma tela.
+Projeto da disciplina de Segurança da Informação. Vamos usar a base **OULU-NPU** para estudar três algoritmos de leitura facial voltados a *anti-spoofing*: distinguir um rosto real de uma foto impressa ou de um vídeo reproduzido em uma tela.
 
 ## Objetivos
 
@@ -117,7 +117,7 @@ Normalização, pesos e limiares são definidos **sem olhar o conjunto de teste*
 
 ## Uso dos dados
 
-- A base é obtida mediante assinatura de um [termo de uso (EULA)](https://sites.google.com/site/oulunpudatabase), enviado por uma pessoa com **vínculo permanente na instituição** (por exemplo, um professor), usando e-mail institucional.
+- Já temos a base. O uso segue o [termo de uso (EULA)](https://sites.google.com/site/oulunpudatabase) assinado para obtê-la.
 - **Não enviar vídeos, quadros ou rostos da base para este repositório.**
 
 ## Referências

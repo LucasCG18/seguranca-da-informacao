@@ -9,6 +9,12 @@ Projeto da disciplina de Segurança da Informação. Vamos usar a base **OULU-NP
 3. Escrever um **relatório detalhado** sobre eles: quando conseguem, quando não conseguem e por quê, apoiado na literatura da área.
 4. **Combinar (fundir) os três** e verificar o que melhora, o que piora e o que não muda.
 
+## Escopo
+
+Este trabalho avalia apenas ataques de apresentação por **impressão** e **replay de vídeo**, presentes na base OULU-NPU. Máscaras 3D, deepfakes e injeção de vídeo no sistema **não são avaliados**, e os resultados não permitem afirmar nada sobre a proteção contra eles.
+
+Não será preciso criar ataques: eles já vêm gravados na base.
+
 ## A base OULU-NPU
 
 São **4950 vídeos** de 55 pessoas, com cerca de 5 segundos cada, gravados pela câmera frontal de 6 smartphones, em 3 sessões com iluminação e cenário diferentes. Os ataques são de dois tipos, **impressão** (2 impressoras) e **replay de vídeo** (2 telas).
@@ -84,6 +90,14 @@ Em todas, **quanto menor, melhor**.
 
 Fonte: [competição de PAD móvel, IJCB 2017](https://publications.idiap.ch/attachments/papers/2018/Boulkenafet_IJCB-2017_2017.pdf).
 
+## Análise do ponto de vista de segurança
+
+- **Modelo de ameaça:** quem é o atacante, o que ele precisa (uma foto ou um vídeo da vítima) e quanto custa o ataque.
+- **Segurança contra usabilidade:** APCER representa o impostor que entra; BPCER, o usuário legítimo barrado. Mostrar como os dois mudam com o limiar.
+- **Impressão contra replay:** qual algoritmo erra mais em cada tipo, e se impressora, tela ou celular mudam o resultado.
+- **Materiais não vistos:** destacar os protocolos II e IV, em que o ataque de teste usa impressora e tela diferentes das do treino.
+- **Fusão como defesa em camadas:** comparar a exigência de aprovação pelos três com o voto de 2 em 3.
+
 ## Estrutura do relatório
 
 Para **cada algoritmo**:
@@ -103,6 +117,7 @@ Para **cada algoritmo**:
 | Média das pontuações | Normalizar as pontuações e tirar a média |
 | Média ponderada | Pesos escolhidos no `Dev` |
 | Voto majoritário | Vale a decisão de pelo menos 2 dos 3 |
+| Unanimidade | Só aceita se os três aprovarem |
 | Classificador sobre as pontuações | Ex.: regressão logística |
 | Fusão de características | Concatenar os vetores antes de classificar |
 

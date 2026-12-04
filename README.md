@@ -4,7 +4,7 @@ Projeto da disciplina de Segurança da Informação. Vamos usar a base **OULU-NP
 
 ## Objetivos
 
-1. Implementar **3 métodos recentes**: LMFD-PAD, PatchNet e FLIP.
+1. Implementar **3 métodos recentes**: LMFD-PAD, SSAN e InstructFLIP.
 2. Avaliar cada um na OULU-NPU, com os mesmos protocolos e métricas.
 3. Escrever um **relatório detalhado** sobre eles: quando conseguem, quando não conseguem e por quê, apoiado na literatura da área.
 4. **Combinar (fundir) os três** e verificar o que melhora, o que piora e o que não muda.
@@ -78,13 +78,17 @@ P = impressora, D = tela.
 
 Parte da ideia de que fotos impressas e telas deixam marcas nas frequências da imagem, que mudam menos com a iluminação e a câmera. Usa duas redes ResNet-50 em paralelo: uma recebe o rosto normal (RGB) e a outra recebe a imagem separada em quatro componentes de frequência, por meio de filtros que são aprendidos no treino. Módulos de atenção indicam à rede onde olhar e juntam os dois ramos. A nota do vídeo é a média das notas dos quadros. Há [código público](https://github.com/meilfang/LMFD-PAD).
 
-### 2. PatchNet (CVPR 2022): recortes do rosto
+### 2. SSAN (CVPR 2022): conteúdo e estilo
 
-Em vez de olhar o rosto inteiro, analisa recortes de 160 pixels, sem redimensionar, para não destruir os sinais do ataque. Em vez de aprender apenas "real ou falso", aprende o **tipo de recorte**: a combinação entre o aparelho que capturou e o material apresentado. Usa uma ResNet18, e no teste faz a média de 9 recortes por rosto. Não encontramos código oficial no artigo, então pode ser preciso implementar.
+Separa o que a imagem mostra (**conteúdo**) das características visuais ligadas à textura e à captura (**estilo**). No treino, mistura o conteúdo de um rosto com o estilo de outro, para que a rede aprenda quais sinais de estilo indicam um ataque e ignore os que só identificam a base. Vamos usar a variante **SSAN-R**, baseada em ResNet-18. Há [código oficial](https://github.com/wangzhuo2019/SSAN).
 
-### 3. FLIP (ICCV 2023): modelo pré-treinado CLIP
+**Atenção:** o método precisa de rótulos de "domínio", e o artigo avalia principalmente entre bases diferentes. Para os protocolos da OULU-NPU, teremos de definir os domínios (por exemplo, sessão ou celular) e documentar essa adaptação.
 
-Aproveita o CLIP, um modelo grande que já aprendeu a relacionar imagens e textos. Vamos usar a variante mais simples, **FLIP-V**: só o codificador de imagem (um *Vision Transformer*) com um pequeno classificador real/falso, ajustados no nosso treino. O artigo tem outras duas variantes que usam descrições em texto e avalia principalmente o treino em umas bases e o teste em outras, não os quatro protocolos da OULU-NPU. Há [código público](https://github.com/koushiksrivats/FLIP).
+### 3. InstructFLIP (ACM MM 2025): visão e linguagem
+
+Combina o codificador de imagem do CLIP com o modelo de texto FLAN-T5. Aprende com instruções em forma de pergunta que descrevem o tipo de ataque (conteúdo) e as condições da imagem, como iluminação, ambiente e qualidade da câmera (estilo). Há [código de treino](https://github.com/kunkunlin1221/InstructFLIP); não vimos menção a pesos pré-treinados.
+
+**Atenção:** no artigo, o treino usa só a base **CelebA-Spoof** (que precisamos obter), em uma GPU RTX 4090 de 24 GB, e a OULU-NPU aparece apenas no teste. Não há resultados nos protocolos I a IV. Precisamos decidir entre reproduzir essa configuração ou adaptar o treino para a OULU-NPU, e deixar claro no relatório qual foi usada.
 
 ### Referências de comparação (ACER publicado na OULU-NPU, %)
 
@@ -92,8 +96,8 @@ Aproveita o CLIP, um modelo grande que já aprendeu a relacionar imagens e texto
 |---|---|---|---|---|
 | LBP de cor (*baseline*, fora dos três) | 12,9 | 14,6 | 11,4 ± 4,6 | 26,3 ± 16,9 |
 | LMFD-PAD | 1,5 | 2,0 | 3,4 ± 3,1 | 3,3 ± 3,1 |
-| PatchNet | 0,0 | 1,2 | 1,18 ± 1,26 | 2,9 ± 3,0 |
-| FLIP | sem resultado consultado | | | |
+| SSAN | sem resultado consultado | | | |
+| InstructFLIP | não reporta esses protocolos | | | |
 
 São números dos próprios autores; nossa reprodução pode ficar diferente.
 
@@ -103,7 +107,7 @@ Implementação em **Python/PyTorch**, com GPU.
 
 1. Seguir o pré-processamento de cada artigo (detecção, recorte e número de quadros) e documentar as diferenças.
 2. Usar as mesmas listas de vídeos nos três métodos e fixar as sementes aleatórias.
-3. Treinar em `Train`, escolher o limiar em `Dev` pelo EER (*Equal Error Rate*) e aplicar em `Test` sem reajustes.
+3. Treinar em `Train` (ver a ressalva do InstructFLIP), escolher o limiar em `Dev` pelo EER (*Equal Error Rate*) e aplicar em `Test` sem reajustes.
 4. Gerar uma única nota por vídeo.
 5. Fazer primeiro um método no Protocolo I, de ponta a ponta; depois os demais métodos e protocolos.
 
@@ -185,5 +189,5 @@ Perguntas a responder:
 - Boulkenafet, Z. et al. [*A competition on generalized software-based face presentation attack detection in mobile scenarios.*](https://publications.idiap.ch/attachments/papers/2018/Boulkenafet_IJCB-2017_2017.pdf) IJCB, 2017.
 - Yu, Z. et al. [*Deep Learning for Face Anti-Spoofing: A Survey.*](https://arxiv.org/abs/2106.14948)
 - Fang, M., Damer, N., Kirchbuchner, F., Kuijper, A. [*Learnable Multi-level Frequency Decomposition and Hierarchical Attention Mechanism for Generalized Face Presentation Attack Detection.*](https://arxiv.org/abs/2109.07950) WACV, 2022.
-- Wang, C.-Y., Lu, Y.-D., Yang, S.-T., Lai, S.-H. [*PatchNet: A Simple Face Anti-Spoofing Framework via Fine-Grained Patch Recognition.*](https://arxiv.org/abs/2203.14325) CVPR, 2022.
-- Srivatsan, K., Naseer, M., Nandakumar, K. [*FLIP: Cross-domain Face Anti-spoofing with Language Guidance.*](https://arxiv.org/abs/2309.16649) ICCV, 2023.
+- Wang, Z. et al. [*Domain Generalization via Shuffled Style Assembly for Face Anti-Spoofing.*](https://arxiv.org/abs/2203.05340) CVPR, 2022.
+- Lin, K.-H. et al. [*InstructFLIP: Exploring Unified Vision-Language Model for Face Anti-spoofing.*](https://arxiv.org/abs/2507.12060) ACM MM, 2025.

@@ -1,0 +1,15 @@
+# Nada da base OULU-NPU (nem derivado dela) vai para o repositório
+*.avi
+*.mp4
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.csv
+*.pth
+*.pt
+saidas/
+dados/
+__pycache__/
+*.pyc
+# Para incluir um gráfico do relatório sem rostos: git add -f caminho/do/grafico.png

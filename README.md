@@ -113,6 +113,8 @@ São números dos próprios autores; nossa reprodução pode ficar diferente.
 
 ## Metodologia
 
+O código comum de preparação dos dados e de métricas está em [`pipeline/`](pipeline/README.md).
+
 Implementação em **Python/PyTorch**, com GPU.
 
 1. Usar um único *pipeline* para os três: recorte do rosto (a base já traz a posição dos olhos), 10 quadros por vídeo, listas em CSV por protocolo e um só cálculo de métricas. Documentar as diferenças em relação a cada artigo.

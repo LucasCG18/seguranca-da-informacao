@@ -4,7 +4,7 @@ Projeto da disciplina de Segurança da Informação. Vamos usar a base **OULU-NP
 
 ## Objetivos
 
-1. Escolher **3 algoritmos** fáceis de entender e de implementar.
+1. Implementar **3 métodos recentes**: LMFD-PAD, PatchNet e FLIP.
 2. Avaliar cada um na OULU-NPU, com os mesmos protocolos e métricas.
 3. Escrever um **relatório detalhado** sobre eles: quando conseguem, quando não conseguem e por quê, apoiado na literatura da área.
 4. **Combinar (fundir) os três** e verificar o que melhora, o que piora e o que não muda.
@@ -72,27 +72,40 @@ P = impressora, D = tela.
 - No protocolo IV, cada rodada de teste tem só 20 vídeos reais: **um único erro muda o BPCER em 5 pontos**.
 - Na documentação da base, o teste do protocolo I aparece com 180 ataques. Pela composição do conjunto (600 vídeos, sendo 120 reais), o correto é **480**.
 
-## Algoritmos candidatos
+## Métodos escolhidos
 
-**A escolha ainda será feita pelo grupo.** Sugestão inicial:
+### 1. LMFD-PAD (WACV 2022): frequência + imagem
 
-| Algoritmo | Ideia | Hipótese: tende a acertar | Hipótese: tende a falhar |
-|---|---|---|---|
-| **Textura de cor (LBP)**, o *baseline* da base | Histogramas LBP em YCbCr e HSV + classificador | Cor e textura alteradas pela impressão ou pela tela | Iluminação, câmera ou material de ataque não vistos |
-| **Qualidade / distorção da imagem** | Mede reflexo especular, desfoque e distribuição de cores | Ataques borrados, com reflexo ou cores empobrecidas | Ataques de alta qualidade; rostos reais mal iluminados |
-| **Análise de frequência (Fourier / moiré)** | Procura padrões periódicos de telas e impressão | Replay com moiré visível | Quando não há moiré, ou o vídeo está borrado |
+Parte da ideia de que fotos impressas e telas deixam marcas nas frequências da imagem, que mudam menos com a iluminação e a câmera. Usa duas redes ResNet-50 em paralelo: uma recebe o rosto normal (RGB) e a outra recebe a imagem separada em quatro componentes de frequência, por meio de filtros que são aprendidos no treino. Módulos de atenção indicam à rede onde olhar e juntam os dois ramos. A nota do vídeo é a média das notas dos quadros. Há [código público](https://github.com/meilfang/LMFD-PAD).
 
-As duas colunas de hipóteses precisam ser **confirmadas ou refutadas** pelos experimentos.
+### 2. PatchNet (CVPR 2022): recortes do rosto
 
-Alternativas a considerar: LPQ, BSIF, LBP-TOP (textura no tempo), movimento por fluxo óptico, rPPG (sinal de batimento cardíaco no rosto) ou uma CNN pequena.
+Em vez de olhar o rosto inteiro, analisa recortes de 160 pixels, sem redimensionar, para não destruir os sinais do ataque. Em vez de aprender apenas "real ou falso", aprende o **tipo de recorte**: a combinação entre o aparelho que capturou e o material apresentado. Usa uma ResNet18, e no teste faz a média de 9 recortes por rosto. Não encontramos código oficial no artigo, então pode ser preciso implementar.
+
+### 3. FLIP (ICCV 2023): modelo pré-treinado CLIP
+
+Aproveita o CLIP, um modelo grande que já aprendeu a relacionar imagens e textos. Vamos usar a variante mais simples, **FLIP-V**: só o codificador de imagem (um *Vision Transformer*) com um pequeno classificador real/falso, ajustados no nosso treino. O artigo tem outras duas variantes que usam descrições em texto e avalia principalmente o treino em umas bases e o teste em outras, não os quatro protocolos da OULU-NPU. Há [código público](https://github.com/koushiksrivats/FLIP).
+
+### Referências de comparação (ACER publicado na OULU-NPU, %)
+
+| Método | I | II | III | IV |
+|---|---|---|---|---|
+| LBP de cor (*baseline*, fora dos três) | 12,9 | 14,6 | 11,4 ± 4,6 | 26,3 ± 16,9 |
+| LMFD-PAD | 1,5 | 2,0 | 3,4 ± 3,1 | 3,3 ± 3,1 |
+| PatchNet | 0,0 | 1,2 | 1,18 ± 1,26 | 2,9 ± 3,0 |
+| FLIP | sem resultado consultado | | | |
+
+São números dos próprios autores; nossa reprodução pode ficar diferente.
 
 ## Metodologia
 
-1. Ler os vídeos e usar a posição dos olhos para alinhar e recortar o rosto.
-2. Usar os mesmos quadros nos três algoritmos (o *baseline* usa 10 quadros aleatórios; fixar a semente).
+Implementação em **Python/PyTorch**, com GPU.
+
+1. Seguir o pré-processamento de cada artigo (detecção, recorte e número de quadros) e documentar as diferenças.
+2. Usar as mesmas listas de vídeos nos três métodos e fixar as sementes aleatórias.
 3. Treinar em `Train`, escolher o limiar em `Dev` pelo EER (*Equal Error Rate*) e aplicar em `Test` sem reajustes.
-4. Calcular a pontuação do vídeo pela média das pontuações dos quadros.
-5. Rodar os quatro protocolos.
+4. Gerar uma única nota por vídeo.
+5. Fazer primeiro um método no Protocolo I, de ponta a ponta; depois os demais métodos e protocolos.
 
 ### Métricas (ISO/IEC 30107-3)
 
@@ -102,7 +115,7 @@ Alternativas a considerar: LPQ, BSIF, LBP-TOP (textura no tempo), movimento por 
 
 Em todas, **quanto menor, melhor**.
 
-### Referência: resultados publicados do *baseline* (%)
+### Resultados publicados do *baseline* LBP de cor (%)
 
 | Protocolo | APCER | BPCER | ACER |
 |---|---|---|---|
@@ -133,7 +146,11 @@ Para **cada algoritmo**:
 - [ ] Custo: tempo por vídeo e tamanho do modelo
 - [ ] Limitações e comparação com a literatura
 
-## Fusão dos três algoritmos
+## Fusão dos três métodos
+
+A fusão só começa depois que cada método funcionar sozinho.
+
+**Etapa 1: juntar as pontuações** (garantida)
 
 | Estratégia | Como funciona |
 |---|---|
@@ -141,22 +158,25 @@ Para **cada algoritmo**:
 | Média ponderada | Pesos escolhidos no `Dev` |
 | Voto majoritário | Vale a decisão de pelo menos 2 dos 3 |
 | Unanimidade | Só aceita se os três aprovarem |
-| Classificador sobre as pontuações | Ex.: regressão logística |
-| Fusão de características | Concatenar os vetores antes de classificar |
+
+**Etapa 2: juntar as características** (o "modelo combinado" do trabalho)
+
+Congelar os três modelos, concatenar o que cada um extrai e treinar um classificador pequeno por cima. É uma combinação de métodos existentes; não afirmar que é inédita sem uma busca na literatura.
 
 Perguntas a responder:
 
-- A fusão supera o melhor algoritmo sozinho? Em quais protocolos?
-- Os algoritmos erram nos mesmos vídeos ou se complementam?
+- A fusão supera o melhor método sozinho? Em quais protocolos?
+- Os métodos erram nos mesmos vídeos ou se complementam?
 - Há casos em que a fusão piora o resultado?
 - O ganho compensa o custo computacional?
 
-Normalização, pesos e limiares são definidos **sem olhar o conjunto de teste**.
+**Cuidado com vazamento:** os modelos vão muito bem no próprio `Train`, o que engana o classificador da fusão. Ajustar a fusão no `Dev` e usar o `Test` só no final.
 
 ## Uso dos dados
 
 - Já temos a base. O uso segue o [termo de uso (EULA)](https://sites.google.com/site/oulunpudatabase) assinado para obtê-la.
 - **Não enviar vídeos, quadros ou rostos da base para este repositório.**
+- Antes de usar Google Colab ou outra nuvem, conferir se o termo de uso permite enviar os dados.
 
 ## Referências
 
@@ -164,3 +184,6 @@ Normalização, pesos e limiares são definidos **sem olhar o conjunto de teste*
 - Boulkenafet, Z., Komulainen, J., Hadid, A. *Face anti-spoofing based on color texture analysis.* IEEE ICIP, 2015, p. 2636-2640.
 - Boulkenafet, Z. et al. [*A competition on generalized software-based face presentation attack detection in mobile scenarios.*](https://publications.idiap.ch/attachments/papers/2018/Boulkenafet_IJCB-2017_2017.pdf) IJCB, 2017.
 - Yu, Z. et al. [*Deep Learning for Face Anti-Spoofing: A Survey.*](https://arxiv.org/abs/2106.14948)
+- Fang, M., Damer, N., Kirchbuchner, F., Kuijper, A. [*Learnable Multi-level Frequency Decomposition and Hierarchical Attention Mechanism for Generalized Face Presentation Attack Detection.*](https://arxiv.org/abs/2109.07950) WACV, 2022.
+- Wang, C.-Y., Lu, Y.-D., Yang, S.-T., Lai, S.-H. [*PatchNet: A Simple Face Anti-Spoofing Framework via Fine-Grained Patch Recognition.*](https://arxiv.org/abs/2203.14325) CVPR, 2022.
+- Srivatsan, K., Naseer, M., Nandakumar, K. [*FLIP: Cross-domain Face Anti-spoofing with Language Guidance.*](https://arxiv.org/abs/2309.16649) ICCV, 2023.

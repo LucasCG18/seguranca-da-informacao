@@ -5,7 +5,7 @@ Projeto da disciplina de Segurança da Informação. Vamos usar a base **OULU-NP
 ## Objetivos
 
 1. Implementar **3 métodos recentes**: LMFD-PAD, FLIP-V e SSAN-R.
-2. Avaliar cada um na OULU-NPU, com os mesmos protocolos e métricas.
+2. Avaliar cada um nos **Protocolos I e II** da OULU-NPU, com as mesmas métricas.
 3. Escrever um **relatório detalhado** sobre eles: quando conseguem, quando não conseguem e por quê, apoiado na literatura da área.
 4. **Combinar (fundir) os três** e verificar o que melhora, o que piora e o que não muda.
 
@@ -14,6 +14,8 @@ Projeto da disciplina de Segurança da Informação. Vamos usar a base **OULU-NP
 Este trabalho avalia apenas ataques de apresentação por **impressão** e **replay de vídeo**, presentes na base OULU-NPU. Máscaras 3D, deepfakes e injeção de vídeo no sistema **não são avaliados**, e os resultados não permitem afirmar nada sobre a proteção contra eles.
 
 Não será preciso criar ataques: eles já vêm gravados na base.
+
+Por **falta de tempo**, serão executados apenas os **Protocolos I** (iluminação e cenário diferentes) **e II** (impressora e tela diferentes). Os Protocolos III e IV ficam como [próximos passos](#próximos-passos). Por isso, o trabalho não permite concluir como os métodos se comportam em um celular não visto no treino.
 
 ## A base OULU-NPU
 
@@ -74,6 +76,12 @@ P = impressora, D = tela.
 
 ## Métodos escolhidos
 
+| Método | Artigo | Repositório do código |
+|---|---|---|
+| LMFD-PAD | [WACV 2022](https://arxiv.org/abs/2109.07950) | https://github.com/meilfang/LMFD-PAD |
+| FLIP-V | [ICCV 2023](https://arxiv.org/abs/2309.16649) | https://github.com/koushiksrivats/FLIP |
+| SSAN-R | [CVPR 2022](https://arxiv.org/abs/2203.05340) | https://github.com/wangzhuo2019/SSAN |
+
 Os três foram escolhidos por terem artigo publicado e código público, e por parecerem viáveis na GPU que temos (**RTX 3050**). Ainda não rodamos nenhum deles.
 
 ### 1. LMFD-PAD (WACV 2022): frequência + imagem
@@ -111,7 +119,7 @@ Implementação em **Python/PyTorch**, com GPU.
 2. Usar as mesmas listas de vídeos nos três métodos e fixar as sementes aleatórias.
 3. Treinar em `Train`, escolher o limiar em `Dev` pelo EER (*Equal Error Rate*) e aplicar em `Test` sem reajustes.
 4. Gerar uma única nota por vídeo.
-5. Fazer primeiro o LMFD-PAD no Protocolo I, de ponta a ponta; depois FLIP-V, SSAN-R e os demais protocolos.
+5. Fazer primeiro o LMFD-PAD no Protocolo I, de ponta a ponta; depois FLIP-V, SSAN-R, a fusão e o Protocolo II.
 
 ### Ajustes para a RTX 3050
 
@@ -148,7 +156,7 @@ Fonte: [competição de PAD móvel, IJCB 2017](https://publications.idiap.ch/att
 - **Modelo de ameaça:** quem é o atacante, o que ele precisa (uma foto ou um vídeo da vítima) e quanto custa o ataque.
 - **Segurança contra usabilidade:** APCER representa o impostor que entra; BPCER, o usuário legítimo barrado. Mostrar como os dois mudam com o limiar.
 - **Impressão contra replay:** qual algoritmo erra mais em cada tipo, e se impressora, tela ou celular mudam o resultado.
-- **Materiais não vistos:** destacar os protocolos II e IV, em que o ataque de teste usa impressora e tela diferentes das do treino.
+- **Materiais não vistos:** destacar o Protocolo II, em que o ataque de teste usa impressora e tela diferentes das do treino.
 - **Fusão como defesa em camadas:** comparar a exigência de aprovação pelos três com o voto de 2 em 3.
 
 ## Estrutura do relatório
@@ -157,7 +165,7 @@ Para **cada algoritmo**:
 
 - [ ] Como funciona, passo a passo, e referências
 - [ ] Parâmetros e detalhes de implementação
-- [ ] APCER, BPCER e ACER nos quatro protocolos
+- [ ] APCER, BPCER e ACER nos Protocolos I e II
 - [ ] Acertos e erros separados por tipo de ataque, impressora, tela, celular e sessão
 - [ ] Exemplos de falha, com explicação provável (iluminação, reflexo, desfoque, moiré, pose, falha na detecção dos olhos)
 - [ ] Custo: tempo por vídeo e tamanho do modelo
@@ -192,6 +200,17 @@ Perguntas a responder:
 - O ganho compensa o custo computacional?
 
 **Cuidado com vazamento:** os modelos vão muito bem no próprio `Train`, o que engana o classificador da fusão. Ajustar a fusão no `Dev` (separando por pessoa para escolher o classificador e o limiar) e usar o `Test` só no final.
+
+## Próximos passos
+
+Não entram nesta entrega por falta de tempo:
+
+| Protocolo | O que acrescentaria | Custo |
+|---|---|---|
+| III | Mostrar se os métodos funcionam em um celular novo | 6 treinos por método |
+| IV | Mostrar o que acontece quando ambiente, material de ataque e celular mudam juntos | 6 treinos por método |
+
+Estimativa não medida para a RTX 3050: os Protocolos I e II levam de 5 a 11 horas de treino nos três métodos; incluir o III elevaria para 26 a 54 horas, e incluir também o IV, para 35 a 70 horas.
 
 ## Uso dos dados
 

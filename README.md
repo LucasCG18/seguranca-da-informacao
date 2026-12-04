@@ -4,7 +4,7 @@ Projeto da disciplina de Segurança da Informação. Vamos usar a base **OULU-NP
 
 ## Objetivos
 
-1. Implementar **3 métodos recentes**: LMFD-PAD, SSAN e InstructFLIP.
+1. Implementar **3 métodos recentes**: LMFD-PAD, FLIP-V e SSAN-R.
 2. Avaliar cada um na OULU-NPU, com os mesmos protocolos e métricas.
 3. Escrever um **relatório detalhado** sobre eles: quando conseguem, quando não conseguem e por quê, apoiado na literatura da área.
 4. **Combinar (fundir) os três** e verificar o que melhora, o que piora e o que não muda.
@@ -74,21 +74,23 @@ P = impressora, D = tela.
 
 ## Métodos escolhidos
 
+Os três foram escolhidos por terem artigo publicado e código público, e por parecerem viáveis na GPU que temos (**RTX 3050**). Ainda não rodamos nenhum deles.
+
 ### 1. LMFD-PAD (WACV 2022): frequência + imagem
 
-Parte da ideia de que fotos impressas e telas deixam marcas nas frequências da imagem, que mudam menos com a iluminação e a câmera. Usa duas redes ResNet-50 em paralelo: uma recebe o rosto normal (RGB) e a outra recebe a imagem separada em quatro componentes de frequência, por meio de filtros que são aprendidos no treino. Módulos de atenção indicam à rede onde olhar e juntam os dois ramos. A nota do vídeo é a média das notas dos quadros. Há [código público](https://github.com/meilfang/LMFD-PAD).
+Parte da ideia de que fotos impressas e telas deixam marcas nas frequências da imagem. Usa duas redes ResNet-50 em paralelo: uma recebe o rosto normal (RGB) e a outra recebe a imagem separada em quatro componentes de frequência, por meio de filtros ajustados no treino. Módulos de atenção indicam à rede onde olhar e juntam os dois ramos. A nota do vídeo é a média das notas dos quadros. Há [código oficial](https://github.com/meilfang/LMFD-PAD).
 
-### 2. SSAN (CVPR 2022): conteúdo e estilo
+### 2. FLIP-V (ICCV 2023): modelo pré-treinado CLIP
 
-Separa o que a imagem mostra (**conteúdo**) das características visuais ligadas à textura e à captura (**estilo**). No treino, mistura o conteúdo de um rosto com o estilo de outro, para que a rede aprenda quais sinais de estilo indicam um ataque e ignore os que só identificam a base. Vamos usar a variante **SSAN-R**, baseada em ResNet-18. Há [código oficial](https://github.com/wangzhuo2019/SSAN).
+Aproveita o CLIP, um modelo que já aprendeu a relacionar imagens e textos em uma coleção muito grande. A variante FLIP-V usa só o codificador de imagem (um *Vision Transformer*, ViT-B/16), seguido de um pequeno classificador real/ataque, ajustados no treino com taxa de aprendizado muito baixa. Olha a imagem como um todo, relacionando regiões distantes entre si. Há [código oficial](https://github.com/koushiksrivats/FLIP).
 
-**Atenção:** o método precisa de rótulos de "domínio", e o artigo avalia principalmente entre bases diferentes. Para os protocolos da OULU-NPU, teremos de definir os domínios (por exemplo, sessão ou celular) e documentar essa adaptação.
+**Atenção:** o script oficial só treina em umas bases e testa em outras, e usa um ambiente antigo (Python 3.7). Usar o modelo nos protocolos da OULU-NPU é uma adaptação nossa.
 
-### 3. InstructFLIP (ACM MM 2025): visão e linguagem
+### 3. SSAN-R (CVPR 2022): conteúdo e estilo
 
-Combina o codificador de imagem do CLIP com o modelo de texto FLAN-T5. Aprende com instruções em forma de pergunta que descrevem o tipo de ataque (conteúdo) e as condições da imagem, como iluminação, ambiente e qualidade da câmera (estilo). Há [código de treino](https://github.com/kunkunlin1221/InstructFLIP); não vimos menção a pesos pré-treinados.
+Separa o que a imagem mostra (**conteúdo**) das características visuais ligadas à textura e à captura (**estilo**). No treino, mistura o conteúdo de um rosto com o estilo de outro, para que a rede aprenda quais sinais de estilo indicam um ataque e ignore os que só identificam a origem da imagem. A variante SSAN-R é baseada em ResNet-18. Há [código oficial](https://github.com/wangzhuo2019/SSAN).
 
-**Atenção:** no artigo, o treino usa só a base **CelebA-Spoof** (que precisamos obter), em uma GPU RTX 4090 de 24 GB, e a OULU-NPU aparece apenas no teste. Não há resultados nos protocolos I a IV. Precisamos decidir entre reproduzir essa configuração ou adaptar o treino para a OULU-NPU, e deixar claro no relatório qual foi usada.
+**Atenção:** o método precisa de rótulos de "domínio" (teremos de definir, por exemplo, sessão ou celular), o código não traz os protocolos I a IV, o leitor da OULU-NPU exige mapas de profundidade que a perda do SSAN-R não usa, e a melhor época é escolhida olhando o teste (temos de escolher no `Dev`).
 
 ### Referências de comparação (ACER publicado na OULU-NPU, %)
 
@@ -96,8 +98,8 @@ Combina o codificador de imagem do CLIP com o modelo de texto FLAN-T5. Aprende c
 |---|---|---|---|---|
 | LBP de cor (*baseline*, fora dos três) | 12,9 | 14,6 | 11,4 ± 4,6 | 26,3 ± 16,9 |
 | LMFD-PAD | 1,5 | 2,0 | 3,4 ± 3,1 | 3,3 ± 3,1 |
-| SSAN | sem resultado consultado | | | |
-| InstructFLIP | não reporta esses protocolos | | | |
+| FLIP-V | sem resultado consultado | | | |
+| SSAN-R | sem resultado consultado | | | |
 
 São números dos próprios autores; nossa reprodução pode ficar diferente.
 
@@ -105,11 +107,22 @@ São números dos próprios autores; nossa reprodução pode ficar diferente.
 
 Implementação em **Python/PyTorch**, com GPU.
 
-1. Seguir o pré-processamento de cada artigo (detecção, recorte e número de quadros) e documentar as diferenças.
+1. Usar um único *pipeline* para os três: recorte do rosto (a base já traz a posição dos olhos), 10 quadros por vídeo, listas em CSV por protocolo e um só cálculo de métricas. Documentar as diferenças em relação a cada artigo.
 2. Usar as mesmas listas de vídeos nos três métodos e fixar as sementes aleatórias.
-3. Treinar em `Train` (ver a ressalva do InstructFLIP), escolher o limiar em `Dev` pelo EER (*Equal Error Rate*) e aplicar em `Test` sem reajustes.
+3. Treinar em `Train`, escolher o limiar em `Dev` pelo EER (*Equal Error Rate*) e aplicar em `Test` sem reajustes.
 4. Gerar uma única nota por vídeo.
-5. Fazer primeiro um método no Protocolo I, de ponta a ponta; depois os demais métodos e protocolos.
+5. Fazer primeiro o LMFD-PAD no Protocolo I, de ponta a ponta; depois FLIP-V, SSAN-R e os demais protocolos.
+
+### Ajustes para a RTX 3050
+
+Começar com lotes (*batch*) de 16 no LMFD-PAD, 6 a 12 no FLIP-V e 32 no SSAN-R, e reduzir se faltar memória. São estimativas ainda não testadas, pensadas para 6 a 8 GB; com 4 GB, começar pela metade. Conferir a memória com `nvidia-smi`.
+
+### Cuidados com o código do LMFD-PAD
+
+- No CSV, não usar espaço depois da vírgula: o código compara o rótulo com `attack` exatamente, e `" attack"` seria lido como rosto real.
+- `best_weights = model.state_dict()` não copia os pesos, e o arquivo salvo fica com os da última época. Usar `copy.deepcopy`.
+- O APCER do código junta impressão e replay, e o limiar não é o do EER. Calcular as métricas no nosso próprio script.
+- Reduzir `num_works` (padrão 32) para cerca de 4.
 
 ### Métricas (ISO/IEC 30107-3)
 
@@ -154,6 +167,10 @@ Para **cada algoritmo**:
 
 A fusão só começa depois que cada método funcionar sozinho.
 
+**Por que este trio:** cada método olha para um sinal diferente (frequências, visão geral aprendida pelo CLIP e estatísticas de estilo) com redes diferentes (ResNet-50 dupla, ViT-B/16 e ResNet-18). A hipótese é que errem em vídeos diferentes; isso precisa ser medido. Os três usam apenas quadros isolados, sem analisar movimento, então podem falhar juntos.
+
+Os três geram, para cada vídeo, uma probabilidade de ser real, calculada sobre os mesmos quadros.
+
 **Etapa 1: juntar as pontuações** (garantida)
 
 | Estratégia | Como funciona |
@@ -165,7 +182,7 @@ A fusão só começa depois que cada método funcionar sozinho.
 
 **Etapa 2: juntar as características** (o "modelo combinado" do trabalho)
 
-Congelar os três modelos, concatenar o que cada um extrai e treinar um classificador pequeno por cima. É uma combinação de métodos existentes; não afirmar que é inédita sem uma busca na literatura.
+Congelar os três modelos, concatenar o que cada um extrai antes da camada final (1024 do LMFD-PAD, 512 do FLIP-V e 512 do SSAN-R, 2048 no total), normalizando cada parte, e treinar um classificador pequeno por cima. É uma combinação de métodos existentes; não afirmar que é inédita sem uma busca na literatura.
 
 Perguntas a responder:
 
@@ -174,7 +191,7 @@ Perguntas a responder:
 - Há casos em que a fusão piora o resultado?
 - O ganho compensa o custo computacional?
 
-**Cuidado com vazamento:** os modelos vão muito bem no próprio `Train`, o que engana o classificador da fusão. Ajustar a fusão no `Dev` e usar o `Test` só no final.
+**Cuidado com vazamento:** os modelos vão muito bem no próprio `Train`, o que engana o classificador da fusão. Ajustar a fusão no `Dev` (separando por pessoa para escolher o classificador e o limiar) e usar o `Test` só no final.
 
 ## Uso dos dados
 
@@ -189,5 +206,5 @@ Perguntas a responder:
 - Boulkenafet, Z. et al. [*A competition on generalized software-based face presentation attack detection in mobile scenarios.*](https://publications.idiap.ch/attachments/papers/2018/Boulkenafet_IJCB-2017_2017.pdf) IJCB, 2017.
 - Yu, Z. et al. [*Deep Learning for Face Anti-Spoofing: A Survey.*](https://arxiv.org/abs/2106.14948)
 - Fang, M., Damer, N., Kirchbuchner, F., Kuijper, A. [*Learnable Multi-level Frequency Decomposition and Hierarchical Attention Mechanism for Generalized Face Presentation Attack Detection.*](https://arxiv.org/abs/2109.07950) WACV, 2022.
+- Srivatsan, K., Naseer, M., Nandakumar, K. [*FLIP: Cross-domain Face Anti-spoofing with Language Guidance.*](https://arxiv.org/abs/2309.16649) ICCV, 2023.
 - Wang, Z. et al. [*Domain Generalization via Shuffled Style Assembly for Face Anti-Spoofing.*](https://arxiv.org/abs/2203.05340) CVPR, 2022.
-- Lin, K.-H. et al. [*InstructFLIP: Exploring Unified Vision-Language Model for Face Anti-spoofing.*](https://arxiv.org/abs/2507.12060) ACM MM, 2025.

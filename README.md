@@ -38,16 +38,39 @@ Cada vídeo tem um `.txt` com a posição dos olhos, detectada automaticamente c
 
 ### Protocolos de avaliação
 
-| Protocolo | O que testa | Treino/Dev | Teste |
+A base é a mesma nos quatro protocolos. O que muda é **quais vídeos entram no treino, no ajuste e no teste**.
+
+| Protocolo | O que muda no teste | O que permanece conhecido | Pergunta que responde |
 |---|---|---|---|
-| I | Iluminação e cenário não vistos | Sessões 1 e 2 | Sessão 3 |
-| II | Impressora e tela não vistas | Impressora 1 e tela 1 | Impressora 2 e tela 2 |
-| III | Câmera não vista (*Leave One Camera Out*) | 5 celulares | 1 celular |
-| IV | Os três fatores juntos | Sessões 1 e 2, impressora 1, tela 1, 5 celulares | Sessão 3, impressora 2, tela 2, 1 celular |
+| I | Iluminação e cenário | Ataques e celulares | Funciona em outro ambiente? |
+| II | Impressora e tela | Ambientes e celulares | Detecta ataques feitos com outro material? |
+| III | Celular (câmera) | Ambientes e ataques | Funciona em um aparelho novo? |
+| IV | Ambiente, material de ataque e celular | Nenhum dos três | Funciona quando tudo muda junto? |
 
-Nos protocolos III e IV são 6 rodadas, uma para cada celular deixado de fora. O resultado é a média e o desvio padrão.
+Em todos, as pessoas do teste (36 a 55) são diferentes das do treino (1 a 20) e do ajuste (21 a 35).
 
-> Observação: na documentação da base, o teste do Protocolo I aparece com 180 ataques. Pela composição do conjunto (600 vídeos, sendo 120 reais), o correto é **480**.
+#### Composição de cada protocolo
+
+P = impressora, D = tela.
+
+| Protocolo | Conjunto | Sessões | Celulares | Ataques com | Reais | Ataques | Total |
+|---|---|---|---|---|---|---|---|
+| I | Treino | 1, 2 | 6 | P1, P2, D1, D2 | 240 | 960 | 1200 |
+| I | Dev | 1, 2 | 6 | P1, P2, D1, D2 | 180 | 720 | 900 |
+| I | Teste | **3** | 6 | P1, P2, D1, D2 | 120 | 480 | 600 |
+| II | Treino | 1, 2, 3 | 6 | P1, D1 | 360 | 720 | 1080 |
+| II | Dev | 1, 2, 3 | 6 | P1, D1 | 270 | 540 | 810 |
+| II | Teste | 1, 2, 3 | 6 | **P2, D2** | 360 | 720 | 1080 |
+| III | Treino | 1, 2, 3 | 5 | P1, P2, D1, D2 | 300 | 1200 | 1500 |
+| III | Dev | 1, 2, 3 | 5 | P1, P2, D1, D2 | 225 | 900 | 1125 |
+| III | Teste | 1, 2, 3 | **1 (o que ficou de fora)** | P1, P2, D1, D2 | 60 | 240 | 300 |
+| IV | Treino | 1, 2 | 5 | P1, D1 | 200 | 400 | 600 |
+| IV | Dev | 1, 2 | 5 | P1, D1 | 150 | 300 | 450 |
+| IV | Teste | **3** | **1 (o que ficou de fora)** | **P2, D2** | 20 | 40 | 60 |
+
+- Nos protocolos III e IV são 6 rodadas, uma para cada celular deixado de fora (*Leave One Camera Out*), com listas `Train_i.txt` e `Dev_i.txt` (i = 1 a 6). O resultado é a média e o desvio padrão.
+- No protocolo IV, cada rodada de teste tem só 20 vídeos reais: **um único erro muda o BPCER em 5 pontos**.
+- Na documentação da base, o teste do protocolo I aparece com 180 ataques. Pela composição do conjunto (600 vídeos, sendo 120 reais), o correto é **480**.
 
 ## Algoritmos candidatos
 

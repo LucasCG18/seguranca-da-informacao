@@ -36,8 +36,12 @@ def indexar(base):
 
 def ler_olhos(caminho):
     """{quadro: (x_esq, y_esq, x_dir, y_dir)}, sem os quadros em que a detecção falhou."""
+    return ler_olhos_linhas(Path(caminho).read_text(encoding="utf-8-sig").splitlines())
+
+
+def ler_olhos_linhas(linhas):
     olhos = {}
-    for linha in Path(caminho).read_text(encoding="utf-8-sig").splitlines():
+    for linha in linhas:
         partes = linha.replace(",", " ").split()
         if len(partes) != 5:
             continue
@@ -94,7 +98,7 @@ def extrair(video, olhos, destino, quantidade, escala, tamanho):
     return salvos
 
 
-def escrever_csv(caminho, videos, quadros, balancear):
+def escrever_csv(caminho, videos, quadros, balancear, raiz_csv=None, raiz_real=None):
     reais, ataques = oulu.contar([v for v in videos if quadros[v.nome]])
     # Como no LMFD-PAD: equilibra o treino repetindo os vídeos reais.
     repeticoes = max(1, round(ataques / reais)) if balancear and reais else 1
@@ -106,12 +110,15 @@ def escrever_csv(caminho, videos, quadros, balancear):
             rotulo = "bonafide" if video.real else "attack"
             for _ in range(repeticoes if video.real else 1):
                 for quadro in quadros[video.nome]:
-                    escritor.writerow([quadro.resolve().as_posix(), rotulo])
+                    destino = quadro.resolve().as_posix()
+                    if raiz_csv:  # CSV gerado em outro sistema (ex.: Linux) para uso no Windows
+                        destino = raiz_csv.rstrip("/") + "/" + Path(destino).relative_to(Path(raiz_real).resolve()).as_posix()
+                    escritor.writerow([destino, rotulo])
                     linhas += 1
     return linhas, repeticoes
 
 
-def preparar(base, listas, protocolo, saida, quantidade=10, escala=3.0, tamanho=256, balancear=True):
+def preparar(base, listas, protocolo, saida, quantidade=10, escala=3.0, tamanho=256, balancear=True, raiz_csv=None):
     saida = Path(saida)
     pasta_quadros = saida / "quadros"
     pasta_protocolo = saida / f"protocolo_{protocolo}"
@@ -129,8 +136,10 @@ def preparar(base, listas, protocolo, saida, quantidade=10, escala=3.0, tamanho=
     if len(nomes) != len(set(nomes)):
         raise ValueError("há vídeo em mais de um conjunto (Train/Dev/Test)")
 
-    videos_base, olhos_base = indexar(base)
-    faltando = [n for n in nomes if n not in videos_base or n not in olhos_base]
+    videos_base, olhos_base = indexar(base) if base else ({}, {})
+    # Vídeos já processados (marcador .ok, ex.: lidos direto de um .tar) não precisam estar na pasta.
+    faltando = [n for n in nomes if not (pasta_quadros / f"{n}.ok").exists()
+                and (n not in videos_base or n not in olhos_base)]
     if faltando:
         raise FileNotFoundError(f"{len(faltando)} vídeos sem .avi ou .txt na base, ex.: {faltando[:5]}")
 
@@ -158,7 +167,7 @@ def preparar(base, listas, protocolo, saida, quantidade=10, escala=3.0, tamanho=
 
     for nome, videos in conjuntos.items():
         linhas, repeticoes = escrever_csv(pasta_protocolo / f"{nome.lower()}.csv", videos, quadros,
-                                          balancear and nome == "Train")
+                                          balancear and nome == "Train", raiz_csv, saida)
         extra = f" (vídeos reais repetidos {repeticoes}x)" if repeticoes > 1 else ""
         print(f"{nome.lower()}.csv: {linhas} linhas{extra}")
     (pasta_protocolo / "falhas.txt").write_text("\n".join(incompletos), encoding="utf-8")
@@ -169,7 +178,8 @@ def preparar(base, listas, protocolo, saida, quantidade=10, escala=3.0, tamanho=
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--base", required=True, help="pasta com os vídeos e os .txt dos olhos")
+    p.add_argument("--base", default=None, help="pasta com os vídeos e os .txt dos olhos (opcional se os quadros já foram extraídos)")
+    p.add_argument("--raiz-csv", default=None, help="prefixo do caminho de saida nos CSVs, se o treino rodar em outro sistema")
     p.add_argument("--listas", required=True, help="pasta com Train.txt, Dev.txt e Test.txt do protocolo")
     p.add_argument("--protocolo", type=int, choices=(1, 2), required=True)
     p.add_argument("--saida", default="saidas")
@@ -178,7 +188,7 @@ def main():
     p.add_argument("--tamanho", type=int, default=256, help="lado da imagem salva, em pixels")
     p.add_argument("--sem-balancear", action="store_true", help="não repetir os vídeos reais no treino")
     a = p.parse_args()
-    preparar(a.base, a.listas, a.protocolo, a.saida, a.quadros, a.escala, a.tamanho, not a.sem_balancear)
+    preparar(a.base, a.listas, a.protocolo, a.saida, a.quadros, a.escala, a.tamanho, not a.sem_balancear, a.raiz_csv)
 
 
 if __name__ == "__main__":

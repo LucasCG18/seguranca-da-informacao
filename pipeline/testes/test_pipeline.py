@@ -7,6 +7,7 @@ import csv
 import io
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -153,6 +154,37 @@ class PontaAPonta(unittest.TestCase):
                  "--erros", str(raiz / "erros.csv")], capture_output=True, text=True)
             self.assertEqual(resultado.returncode, 0, resultado.stderr)
             self.assertIn("ACER = 0.00%", resultado.stdout)
+
+
+class LendoDeTar(unittest.TestCase):
+    def test_extrai_do_tar_e_gera_csv_com_prefixo_do_windows(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = Path(d)
+            base, listas, saida = raiz / "base", raiz / "listas", raiz / "saidas"
+            base.mkdir()
+            listas.mkdir()
+            nomes = {"Train": ["1_1_01_1", "1_1_01_2"], "Dev": ["1_1_21_1", "1_1_21_4"], "Test": ["1_3_36_1", "1_3_36_3"]}
+            for conjunto, lista in nomes.items():
+                escrever_lista(listas / f"{conjunto}.txt", lista)
+                for nome in lista:
+                    criar_video(base, nome)
+            criar_video(base, "1_1_02_1")  # vídeo que nenhuma lista pede: deve ser ignorado
+            with tarfile.open(raiz / "tudo.tar", "w") as tar:
+                for arquivo in sorted(base.iterdir()):
+                    tar.add(arquivo, arcname=f"Pasta/{arquivo.name}")
+            comando = [sys.executable, str(PIPELINE / "extrair_de_tar.py"), "--tar", str(raiz / "tudo.tar"),
+                       "--listas", str(listas), "--saida", str(saida)]
+            for _ in range(2):  # a segunda rodada pula o que já foi feito
+                r = subprocess.run(comando, capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("0 vídeos feitos", r.stdout)
+            self.assertFalse((saida / "quadros" / "1_1_02_1.ok").exists())
+            with contextlib.redirect_stdout(io.StringIO()):
+                preparar.preparar(None, listas, 1, saida, raiz_csv="C:/Users/Fulano/projeto/saidas")
+            with open(saida / "protocolo_1" / "dev.csv", newline="") as f:
+                linhas = list(csv.reader(f))
+            self.assertEqual(len(linhas) - 1, 20)
+            self.assertTrue(all(l[0].startswith("C:/Users/Fulano/projeto/saidas/quadros/1_1_") for l in linhas[1:]))
 
 
 if __name__ == "__main__":

@@ -187,5 +187,32 @@ class LendoDeTar(unittest.TestCase):
             self.assertTrue(all(l[0].startswith("C:/Users/Fulano/projeto/saidas/quadros/1_1_") for l in linhas[1:]))
 
 
+class DeteccaoFalhando(unittest.TestCase):
+    def test_pouca_deteccao_usa_olhos_do_quadro_mais_proximo(self):
+        with tempfile.TemporaryDirectory() as d:
+            pasta = Path(d)
+            criar_video(pasta, "1_1_30_2", quadros=40, falhas=set(range(40)) - {3, 20})
+            salvos = preparar.extrair(pasta / "1_1_30_2.avi", preparar.ler_olhos(pasta / "1_1_30_2.txt"),
+                                      pasta, 10, 3.0, 256)
+            self.assertEqual(len(salvos), 10)
+            self.assertTrue(all(cv2.imread(str(s)).shape == (256, 256, 3) for s in salvos))
+
+    def test_sem_nenhuma_deteccao_nao_gera_quadros(self):
+        with tempfile.TemporaryDirectory() as d:
+            pasta = Path(d)
+            criar_video(pasta, "1_1_30_2", quadros=20, falhas=set(range(20)))
+            self.assertEqual(preparar.extrair(pasta / "1_1_30_2.avi", {}, pasta, 10, 3.0, 256), [])
+
+    def test_quadro_ilegivel_e_trocado_por_vizinho(self):
+        with tempfile.TemporaryDirectory() as d:
+            pasta = Path(d)
+            criar_video(pasta, "1_1_30_2", quadros=30)
+            olhos = preparar.ler_olhos(pasta / "1_1_30_2.txt")
+            olhos[29] = (-500, -500, -440, -500)  # fora da imagem: o recorte desse quadro falha
+            salvos = preparar.extrair(pasta / "1_1_30_2.avi", olhos, pasta, 10, 3.0, 256)
+            self.assertEqual(len(salvos), 10)
+            self.assertEqual(len({s.name for s in salvos}), 10)
+
+
 if __name__ == "__main__":
     unittest.main()

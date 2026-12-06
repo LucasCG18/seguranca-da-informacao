@@ -70,6 +70,7 @@ python pipeline/metricas.py --listas D:/oulu/Protocols/Protocol_1 --dev notas_de
 ## Escolhas nossas (citar no relatório)
 
 - 10 quadros igualmente espaçados entre os que têm olhos detectados.
+- Se o detector de olhos da base acertou em menos de 10 quadros de um vídeo (só 3 vídeos de 4050), usamos todos os quadros do vídeo, com a posição dos olhos do quadro detectado mais próximo. Se um quadro escolhido não puder ser lido, usamos um vizinho.
 - Recorte quadrado com lado de 3 vezes a distância entre os olhos, centrado um pouco abaixo deles
   (`--escala` muda isso). Não é o mesmo recorte dos artigos.
 

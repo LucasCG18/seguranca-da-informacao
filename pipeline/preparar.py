@@ -8,6 +8,7 @@ Gera:
     saidas/protocolo_1/train.csv, dev.csv, test.csv   (colunas image_path,label)
 """
 import argparse
+import bisect
 import csv
 import json
 import os
@@ -73,29 +74,79 @@ def recortar(imagem, coords, escala, tamanho):
     return cv2.resize(recorte, (tamanho, tamanho), interpolation=metodo)
 
 
-def extrair(video, olhos, destino, quantidade, escala, tamanho):
-    """Salva até `quantidade` quadros igualmente espaçados. Devolve os caminhos salvos."""
-    validos = sorted(olhos)
-    if not validos:
-        return []
-    posicoes = np.linspace(0, len(validos) - 1, min(quantidade, len(validos)))
-    escolhidos = sorted({validos[int(round(p))] for p in posicoes})
+def _ler_quadros(video, escolhidos, olhos, destino, escala, tamanho, inicio_indice):
+    """Lê o vídeo em sequência e salva os quadros `escolhidos`. Devolve (caminhos salvos, quadros que falharam)."""
     captura = cv2.VideoCapture(str(video))
-    salvos, atual = [], 0
+    salvos, falhas, atual = [], [], 0
+    alvo = sorted(escolhidos)
     # Leitura em sequência: pular direto para um quadro em AVI pode ser impreciso.
-    while escolhidos and atual <= escolhidos[-1]:
+    while alvo and atual <= alvo[-1]:
         if not captura.grab():
             break
         if atual in escolhidos:
             ok, imagem = captura.retrieve()
             recorte = recortar(imagem, olhos[atual], escala, tamanho) if ok else None
-            if recorte is not None:
-                caminho = destino / f"{video.stem}_{len(salvos)}.png"
+            if recorte is None:
+                falhas.append(atual)
+            else:
+                caminho = destino / f"{video.stem}_{inicio_indice + len(salvos)}.png"
                 # imencode + write_bytes: cv2.imwrite falha calado com acentos no Windows.
                 caminho.write_bytes(cv2.imencode(".png", recorte)[1].tobytes())
                 salvos.append(caminho)
         atual += 1
+    falhas += [q for q in alvo if q >= atual]  # quadros que o vídeo não chegou a ter
     captura.release()
+    return salvos, sorted(set(falhas))
+
+
+def _espaçados(candidatos, quantidade):
+    posicoes = np.linspace(0, len(candidatos) - 1, min(quantidade, len(candidatos)))
+    return sorted({candidatos[int(round(p))] for p in posicoes})
+
+
+def _completar_olhos(olhos, total):
+    """Quadros sem detecção usam os olhos do quadro detectado mais próximo (o rosto se mexe pouco)."""
+    detectados = sorted(olhos)
+    completo = {}
+    for quadro in range(total):
+        k = bisect.bisect_left(detectados, quadro)
+        vizinhos = detectados[max(0, k - 1):k + 1]
+        completo[quadro] = olhos[min(vizinhos, key=lambda d: abs(d - quadro))]
+    return completo
+
+
+def extrair(video, olhos, destino, quantidade, escala, tamanho):
+    """Salva até `quantidade` quadros igualmente espaçados. Devolve os caminhos salvos.
+
+    Se o detector de olhos acertou em menos de `quantidade` quadros, usa todos os quadros do vídeo, com os
+    olhos do quadro detectado mais próximo nos demais. Se algum quadro escolhido não puder ser lido,
+    tenta quadros vizinhos.
+    """
+    if not olhos:
+        return []
+    if len(olhos) < quantidade:
+        captura = cv2.VideoCapture(str(video))
+        total = int(captura.get(cv2.CAP_PROP_FRAME_COUNT))
+        captura.release()
+        if total > 0:
+            olhos = _completar_olhos(olhos, total)
+    candidatos = sorted(olhos)
+    escolhidos = set(_espaçados(candidatos, quantidade))
+    salvos, falhas = _ler_quadros(video, escolhidos, olhos, destino, escala, tamanho, 0)
+    tentados = set(escolhidos)
+    for _ in range(2):  # até duas rodadas extras com vizinhos dos quadros que falharam
+        if len(salvos) >= min(quantidade, len(candidatos)) or not falhas:
+            break
+        reserva = []
+        for quadro in falhas:
+            livres = [c for c in candidatos if c not in tentados]
+            if livres:
+                reserva.append(min(livres, key=lambda c: abs(c - quadro)))
+                tentados.add(reserva[-1])
+        if not reserva:
+            break
+        novos, falhas = _ler_quadros(video, set(reserva), olhos, destino, escala, tamanho, len(salvos))
+        salvos += novos
     return salvos
 
 

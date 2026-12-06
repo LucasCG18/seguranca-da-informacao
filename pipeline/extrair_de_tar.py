@@ -45,6 +45,7 @@ def main():
     p.add_argument("--quadros", type=int, default=10)
     p.add_argument("--escala", type=float, default=3.0)
     p.add_argument("--tamanho", type=int, default=256)
+    p.add_argument("--refazer", nargs="*", default=[], help="nomes de vídeos a processar de novo, mesmo já tendo marcador .ok")
     p.add_argument("--temporario", default=None, help="pasta para o vídeo temporário (padrão: a do sistema)")
     a = p.parse_args()
 
@@ -64,7 +65,8 @@ def main():
                 continue
             caminho = Path(membro.name)
             nome, sufixo = caminho.stem, caminho.suffix.lower()
-            if sufixo not in (".avi", ".txt") or nome not in precisa or (pasta / f"{nome}.ok").exists():
+            if sufixo not in (".avi", ".txt") or nome not in precisa \
+                    or ((pasta / f"{nome}.ok").exists() and nome not in a.refazer):
                 pulados += sufixo == ".avi"
                 continue
             pendente.setdefault(nome, {})[sufixo] = tar.extractfile(membro).read()

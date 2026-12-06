@@ -103,7 +103,7 @@ São números dos próprios autores; nossa reprodução pode ficar diferente.
 
 ## Metodologia
 
-O código comum de preparação dos dados e de métricas está em [`pipeline/`](pipeline/README.md). Os scripts de treino e avaliação de cada método estão em [`treino/`](treino/README.md). Quem for rodar o treino deve seguir o [guia do colega](GUIA_TREINO.md).
+O código comum de preparação dos dados e de métricas está em [`pipeline/`](pipeline/README.md). Os scripts de treino e avaliação de cada método estão em [`treino/`](treino/README.md). Quem for rodar o treino deve seguir o [guia do treino](GUIA_TREINO.md).
 
 Implementação em **Python/PyTorch**, com GPU.
 

@@ -1,4 +1,4 @@
-# Guia de quem vai rodar o treino
+# Guia do treino
 
 Passo a passo para treinar os três métodos (LMFD-PAD, FLIP-V e SSAN-R) nos Protocolos I e II do OULU-NPU.
 Tudo foi escrito para Windows com placa NVIDIA (RTX 3050). **Ninguém rodou isso na placa ainda**: o primeiro teste rápido (passo 5) é a verdade sobre velocidade e memória.

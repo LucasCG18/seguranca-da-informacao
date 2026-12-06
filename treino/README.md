@@ -12,7 +12,7 @@ Cada script treina um método com os quadros preparados por `pipeline/` e avalia
 `comum.py` tem a parte igual para os três (leitura dos CSVs, laço de treino, melhor época pelo Dev, notas, métricas).
 Cada script só define o modelo, o otimizador e a perda do seu método.
 
-**Quem vai rodar o treino deve começar pelo [guia do colega](../GUIA_TREINO.md)**, que explica a instalação e onde colocar os arquivos baixados.
+**Quem vai rodar o treino deve começar pelo [guia do treino](../GUIA_TREINO.md)**, que explica a instalação e onde colocar os arquivos baixados.
 
 ## Opções iguais para os três
 

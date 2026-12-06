@@ -38,6 +38,20 @@ Se aparecer um `AVISO` sobre a quantidade de vídeos, confiram se a pasta das li
 
 Evitem acentos no caminho do repositório no Windows.
 
+## 1b. Se a base está em arquivos .tar (sem descompactar)
+
+A base inteira ocupa cerca de 105 GB. Para não descompactar, `extrair_de_tar.py` lê cada `.tar`, tira os quadros de um vídeo por vez e apaga o vídeo temporário. Pode ser interrompido e rodado de novo.
+
+```
+python pipeline/extrair_de_tar.py --tar Train_files.tar --listas Protocols/Protocol_1 Protocols/Protocol_2 --saida saidas
+python pipeline/extrair_de_tar.py --tar Dev_files.tar  --listas Protocols/Protocol_1 Protocols/Protocol_2 --saida saidas
+python pipeline/extrair_de_tar.py --tar Test_files.tar --listas Protocols/Protocol_1 Protocols/Protocol_2 --saida saidas
+python pipeline/preparar.py --listas Protocols/Protocol_1 --protocolo 1 --saida saidas
+python pipeline/preparar.py --listas Protocols/Protocol_2 --protocolo 2 --saida saidas
+```
+
+Se os CSVs forem gerados em outro sistema, `--raiz-csv "C:/caminho/saidas"` troca o começo dos caminhos escritos neles.
+
 ## 2. Calcular as métricas
 
 Cada método gera um CSV de notas para o `Dev` e outro para o `Test`. A nota é a probabilidade de o

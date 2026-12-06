@@ -10,6 +10,7 @@ Gera:
 import argparse
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -110,9 +111,10 @@ def escrever_csv(caminho, videos, quadros, balancear, raiz_csv=None, raiz_real=N
             rotulo = "bonafide" if video.real else "attack"
             for _ in range(repeticoes if video.real else 1):
                 for quadro in quadros[video.nome]:
-                    destino = quadro.resolve().as_posix()
                     if raiz_csv:  # CSV gerado em outro sistema (ex.: Linux) para uso no Windows
-                        destino = raiz_csv.rstrip("/") + "/" + Path(destino).relative_to(Path(raiz_real).resolve()).as_posix()
+                        destino = raiz_csv.rstrip("/") + "/" + Path(quadro).relative_to(raiz_real).as_posix()
+                    else:  # abspath não consulta o disco (resolve() faz isso a cada caminho e é lento)
+                        destino = Path(os.path.abspath(quadro)).as_posix()
                     escritor.writerow([destino, rotulo])
                     linhas += 1
     return linhas, repeticoes
@@ -137,9 +139,17 @@ def preparar(base, listas, protocolo, saida, quantidade=10, escala=3.0, tamanho=
         raise ValueError("há vídeo em mais de um conjunto (Train/Dev/Test)")
 
     videos_base, olhos_base = indexar(base) if base else ({}, {})
+    # Uma única leitura da pasta (ler milhares de arquivos pequenos um a um é lento em alguns discos).
+    marcados, imagens = set(), {}
+    with os.scandir(pasta_quadros) as itens:
+        for item in itens:
+            if item.name.endswith(".ok"):
+                marcados.add(item.name[:-3])
+            elif item.name.endswith(".png"):
+                video, _, k = item.name[:-4].rpartition("_")
+                imagens.setdefault(video, {})[int(k)] = item.name
     # Vídeos já processados (marcador .ok, ex.: lidos direto de um .tar) não precisam estar na pasta.
-    faltando = [n for n in nomes if not (pasta_quadros / f"{n}.ok").exists()
-                and (n not in videos_base or n not in olhos_base)]
+    faltando = [n for n in nomes if n not in marcados and (n not in videos_base or n not in olhos_base)]
     if faltando:
         raise FileNotFoundError(f"{len(faltando)} vídeos sem .avi ou .txt na base, ex.: {faltando[:5]}")
 
@@ -153,8 +163,8 @@ def preparar(base, listas, protocolo, saida, quantidade=10, escala=3.0, tamanho=
     quadros, incompletos = {}, []
     for indice, nome in enumerate(nomes, 1):
         pronto = pasta_quadros / f"{nome}.ok"
-        if pronto.exists():
-            quadros[nome] = [pasta_quadros / q for q in pronto.read_text().split()]
+        if nome in marcados:
+            quadros[nome] = [pasta_quadros / q for _, q in sorted(imagens.get(nome, {}).items())]
         else:
             quadros[nome] = extrair(videos_base[nome], ler_olhos(olhos_base[nome]),
                                     pasta_quadros, quantidade, escala, tamanho)

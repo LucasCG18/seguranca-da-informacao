@@ -162,8 +162,9 @@ def escrever_csv(caminho, videos, quadros, balancear, raiz_csv=None, raiz_real=N
             rotulo = "bonafide" if video.real else "attack"
             for _ in range(repeticoes if video.real else 1):
                 for quadro in quadros[video.nome]:
-                    if raiz_csv:  # CSV gerado em outro sistema (ex.: Linux) para uso no Windows
-                        destino = raiz_csv.rstrip("/") + "/" + Path(quadro).relative_to(raiz_real).as_posix()
+                    if raiz_csv is not None:  # "" = caminhos relativos à pasta de saída; senão, troca o prefixo
+                        relativo = Path(quadro).relative_to(raiz_real).as_posix()
+                        destino = (raiz_csv.rstrip("/") + "/" if raiz_csv else "") + relativo
                     else:  # abspath não consulta o disco (resolve() faz isso a cada caminho e é lento)
                         destino = Path(os.path.abspath(quadro)).as_posix()
                     escritor.writerow([destino, rotulo])
@@ -241,6 +242,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--base", default=None, help="pasta com os vídeos e os .txt dos olhos (opcional se os quadros já foram extraídos)")
     p.add_argument("--raiz-csv", default=None, help="prefixo do caminho de saida nos CSVs, se o treino rodar em outro sistema")
+    p.add_argument("--relativo", action="store_true", help="CSVs com caminhos relativos à pasta --saida (portáteis entre PCs)")
     p.add_argument("--listas", required=True, help="pasta com Train.txt, Dev.txt e Test.txt do protocolo")
     p.add_argument("--protocolo", type=int, choices=(1, 2), required=True)
     p.add_argument("--saida", default="saidas")
@@ -249,7 +251,7 @@ def main():
     p.add_argument("--tamanho", type=int, default=256, help="lado da imagem salva, em pixels")
     p.add_argument("--sem-balancear", action="store_true", help="não repetir os vídeos reais no treino")
     a = p.parse_args()
-    preparar(a.base, a.listas, a.protocolo, a.saida, a.quadros, a.escala, a.tamanho, not a.sem_balancear, a.raiz_csv)
+    preparar(a.base, a.listas, a.protocolo, a.saida, a.quadros, a.escala, a.tamanho, not a.sem_balancear, "" if a.relativo else a.raiz_csv)
 
 
 if __name__ == "__main__":

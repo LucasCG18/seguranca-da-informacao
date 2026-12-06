@@ -89,6 +89,29 @@ def avaliar(pares, limiar):
             "por_tipo": por_tipo, "detalhes": detalhes, "erros": erros}
 
 
+def relatorio(limiar, eer, r):
+    """Texto com o resultado, igual para todos os métodos."""
+    linhas = [f"Dev:  EER = {eer:.2%}, limiar = {limiar:.6f}",
+              f"Test: APCER = {r['APCER']:.2%}  BPCER = {r['BPCER']:.2%}  ACER = {r['ACER']:.2%}"]
+    for tipo, t in r["por_tipo"].items():
+        if t:
+            linhas.append(f"  APCER {tipo}: {t[0]:.2%} de {t[1]} vídeos")
+    nomes = {1: "real", 2: "impressora 1", 3: "impressora 2", 4: "tela 1", 5: "tela 2"}
+    linhas.append("Taxa de erro por grupo no Test:")
+    for (campo, valor), (erro, total) in r["detalhes"].items():
+        rotulo = nomes[valor] if campo == "arquivo" else f"{campo} {valor}"
+        linhas.append(f"  {rotulo:<14} {erro:7.2%} de {total}")
+    return "\n".join(linhas)
+
+
+def salvar_erros(caminho, test, r):
+    with open(caminho, "w", newline="", encoding="utf-8") as arquivo:
+        escritor = csv.writer(arquivo, lineterminator="\n")
+        escritor.writerow(["video", "tipo", "celular", "sessao", "score", "errou"])
+        for v, nota in test:
+            escritor.writerow([v.nome, v.tipo, v.celular, v.sessao, nota, int(r["erros"][v.nome])])
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo")
@@ -102,22 +125,9 @@ def main():
                  for c, arq in (("Dev", a.dev), ("Test", a.test)))
     limiar, eer = limiar_eer(dev)
     r = avaliar(test, limiar)
-    print(f"Dev:  EER = {eer:.2%}, limiar = {limiar:.6f}")
-    print(f"Test: APCER = {r['APCER']:.2%}  BPCER = {r['BPCER']:.2%}  ACER = {r['ACER']:.2%}")
-    for tipo, t in r["por_tipo"].items():
-        if t:
-            print(f"  APCER {tipo}: {t[0]:.2%} de {t[1]} vídeos")
-    nomes = {1: "real", 2: "impressora 1", 3: "impressora 2", 4: "tela 1", 5: "tela 2"}
-    print("Taxa de erro por grupo no Test:")
-    for (campo, valor), (erro, total) in r["detalhes"].items():
-        rotulo = nomes[valor] if campo == "arquivo" else f"{campo} {valor}"
-        print(f"  {rotulo:<14} {erro:7.2%} de {total}")
+    print(relatorio(limiar, eer, r))
     if a.erros:
-        with open(a.erros, "w", newline="", encoding="utf-8") as arquivo:
-            escritor = csv.writer(arquivo, lineterminator="\n")
-            escritor.writerow(["video", "tipo", "celular", "sessao", "score", "errou"])
-            for v, nota in test:
-                escritor.writerow([v.nome, v.tipo, v.celular, v.sessao, nota, int(r["erros"][v.nome])])
+        salvar_erros(a.erros, test, r)
 
 
 if __name__ == "__main__":

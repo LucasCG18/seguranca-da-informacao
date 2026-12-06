@@ -185,6 +185,11 @@ class LendoDeTar(unittest.TestCase):
                 linhas = list(csv.reader(f))
             self.assertEqual(len(linhas) - 1, 20)
             self.assertTrue(all(l[0].startswith("C:/Users/Fulano/projeto/saidas/quadros/1_1_") for l in linhas[1:]))
+            with contextlib.redirect_stdout(io.StringIO()):
+                preparar.preparar(None, listas, 1, saida, raiz_csv="")
+            with open(saida / "protocolo_1" / "dev.csv", newline="") as f:
+                linhas = list(csv.reader(f))
+            self.assertTrue(all(l[0].startswith("quadros/1_1_") for l in linhas[1:]))
 
 
 class DeteccaoFalhando(unittest.TestCase):

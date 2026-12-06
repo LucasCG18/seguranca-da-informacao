@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[2]
-REPO = Path(os.environ.get("LMFD_PAD_REPO", "/home/claude/meilfang/lmfd-pad"))
+REPO = Path(os.environ.get("LMFD_PAD_REPO", RAIZ / "externos" / "LMFD-PAD"))
 try:
     import torch  # noqa: F401
     TEM_TORCH = True

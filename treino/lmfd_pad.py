@@ -1,6 +1,6 @@
 """Treina e avalia o LMFD-PAD (WACV 2022) nos nossos CSVs, com as métricas do nosso pipeline.
 
-Usa o modelo oficial (clonar https://github.com/meilfang/LMFD-PAD e passar a pasta em --lmfd-repo).
+Usa o modelo oficial (vem em externos/LMFD-PAD ao clonar com --recursive).
 Treino, escolha da melhor época e limiar usam só Train e Dev; o Test só entra no final.
 
 Exemplo (Windows):
@@ -220,7 +220,8 @@ def treinar(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--lmfd-repo", required=True, help="pasta do repositório oficial do LMFD-PAD")
+    p.add_argument("--lmfd-repo", default=str(Path(__file__).resolve().parents[1] / "externos" / "LMFD-PAD"),
+                   help="pasta do repositório oficial do LMFD-PAD (padrão: externos/LMFD-PAD, vem do git clone --recursive)")
     p.add_argument("--dados", required=True, help="pasta 'saidas' gerada pelo pipeline")
     p.add_argument("--protocolo", type=int, choices=(1, 2), required=True)
     p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo")

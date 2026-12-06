@@ -1,0 +1,9 @@
+[submodule "externos/LMFD-PAD"]
+	path = externos/LMFD-PAD
+	url = https://github.com/meilfang/LMFD-PAD
+[submodule "externos/FLIP"]
+	path = externos/FLIP
+	url = https://github.com/koushiksrivats/flip
+[submodule "externos/SSAN"]
+	path = externos/SSAN
+	url = https://github.com/wangzhuo2019/SSAN

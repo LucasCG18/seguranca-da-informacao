@@ -13,3 +13,6 @@ dados/
 __pycache__/
 *.pyc
 # Para incluir um gráfico do relatório sem rostos: git add -f caminho/do/grafico.png
+
+oulu/
+resultados/*/*.pth

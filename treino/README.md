@@ -1,51 +1,49 @@
-# Treino e avaliação
+# Treino e avaliação dos três métodos
 
-Esta pasta guarda os scripts que treinam cada método com os quadros preparados por `pipeline/` e avaliam com APCER, BPCER e ACER (limiar escolhido no Dev, nota do vídeo = média das notas dos quadros).
+Cada script treina um método com os quadros preparados por `pipeline/` e avalia com APCER, BPCER e ACER
+(limiar escolhido no Dev, nota do vídeo = média das notas dos 10 quadros). Cobre os **Protocolos I e II**.
 
-Por enquanto só o **LMFD-PAD** está pronto (`lmfd_pad.py`). FLIP-V e SSAN-R virão depois, com a mesma interface.
+| Método | Script | Explicação | Tipo de ideia |
+|---|---|---|---|
+| LMFD-PAD (WACV 2022) | `lmfd_pad.py` | [lmfd_pad.md](lmfd_pad.md) | frequência + imagem |
+| FLIP-V (ICCV 2023) | `flip_v.py` | [flip_v.md](flip_v.md) | CLIP pré-treinado |
+| SSAN-R (CVPR 2022) | `ssan_r.py` | [ssan_r.md](ssan_r.md) | conteúdo e estilo |
 
-## Preparação (uma vez)
+`comum.py` tem a parte igual para os três (leitura dos CSVs, laço de treino, melhor época pelo Dev, notas, métricas).
+Cada script só define o modelo, o otimizador e a perda do seu método.
 
-1. Python 3.10+ e PyTorch com CUDA, instalado pelo site do PyTorch conforme a placa.
-2. `pip install opencv-python numpy`
-3. O código oficial dos métodos vem junto, em `externos/`, nas versões testadas (LMFD-PAD 47d699a, FLIP 4f95def, SSAN f4c2cbc). Por isso o projeto deve ser clonado assim:
+**Quem vai rodar o treino deve começar pelo [guia do colega](../GUIA_COLEGA.md)**, que explica a instalação e onde colocar os arquivos baixados.
 
-```
-git clone --recursive https://github.com/LucasCG18/seguranca-da-informacao
-```
-
-   Se já clonou sem `--recursive`: `git submodule update --init`.
-4. Ter a pasta de dados gerada por `pipeline/preparar.py`, com `protocolo_1/` e `protocolo_2/` (cada um com `train.csv`, `dev.csv`, `test.csv`) e a pasta `quadros/`. Gere os CSVs com `--relativo` para funcionarem em qualquer computador.
-5. Ter as listas dos protocolos da base (`Protocol_1`, `Protocol_2`), usadas para saber o tipo de ataque de cada vídeo.
-
-## Rodar
-
-Teste rápido de velocidade e memória (uns minutos), antes de começar de verdade:
+## Opções iguais para os três
 
 ```
-python treino/lmfd_pad.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1 --saida resultados/teste --max-lotes 30 --epocas 1
+--dados saidas                      pasta com protocolo_1/, protocolo_2/ e quadros/
+--protocolo 1                       1 ou 2
+--listas oulu/Protocols/Protocol_1  pasta com Dev.txt e Test.txt do protocolo
+--saida resultados/...              (padrão: resultados/<método>_p<protocolo>)
+--lote N                            quadros por lote; diminuir se faltar memória na placa
+--epocas N  --lr X  --paciencia N   (cada método tem seus padrões)
+--workers N                         processos de leitura de imagens (0 se o Windows reclamar)
+--retomar                           continua de onde parou
+--max-lotes 30 --epocas 1           teste rápido de velocidade e memória, antes do treino de verdade
 ```
 
-Treino completo de cada protocolo:
+## O que sai em `resultados/<método>_p<N>/`
 
-```
-python treino/lmfd_pad.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1
-python treino/lmfd_pad.py --dados saidas --protocolo 2 --listas oulu/Protocols/Protocol_2
-```
-
-Se der falta de memória da placa, use `--lote 8` (ou menor). Se cair no meio, repita o mesmo comando com `--retomar`. Se o Windows reclamar dos processos de leitura, use `--workers 0`.
-
-## O que sai (em `resultados/lmfd_pad_p<N>/`)
-
-- `resultado.txt` e `resultado.json`: limiar, EER do Dev, APCER por tipo de ataque, BPCER e ACER no Test.
-- `notas_dev.csv` e `notas_test.csv`: nota por vídeo, para a fusão depois.
+- `resultado.txt` e `resultado.json`: limiar, EER do Dev e APCER por tipo de ataque, BPCER e ACER no Test.
+- `notas_dev.csv` e `notas_test.csv`: nota por quadro; servem para a **fusão** depois.
 - `erros.csv`: vídeos errados no Test, para o relatório (quando acerta e quando erra).
-- `melhor.pth` (melhor época pelo EER no Dev) e `ultimo.pth` (para retomar).
+- `melhor.pth`: pesos da melhor época (também necessários para a fusão por concatenação de atributos).
+- `ultimo.pth`: para retomar; `log.txt`: uma linha por época.
 
-## Detalhes do treino
+A melhor época e o limiar saem só do Dev. O Test só é usado no final.
 
-SGD (lr 0,001, momentum 0,9), perda focal na classificação e SmoothL1 no mapa 14×14 (peso 1 até a época 5, depois 100, como no código oficial). A melhor época é escolhida pelo Dev, nunca pelo Test.
+## Testes automáticos
 
-## Teste automático
+```
+pip install -r treino/requirements.txt
+python -m unittest discover -s treino/testes
+```
 
-`python -m unittest discover -s treino/testes` treina duas épocas na CPU com imagens falsas (sem pesos pré-treinados) e confere os arquivos de saída e a retomada. Precisa do PyTorch e de `externos/LMFD-PAD` baixado.
+Treinam duas épocas na CPU, com imagens falsas e sem pesos pré-treinados, e conferem arquivos de saída, métricas e retomada.
+**Isso não prova que funciona na placa de vídeo nem com os pesos pré-treinados**: o primeiro teste rápido (`--max-lotes 30 --epocas 1`) mostra a velocidade e a memória reais.

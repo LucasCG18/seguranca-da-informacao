@@ -1,0 +1,7 @@
+numpy
+opencv-python
+# PyTorch e torchvision: instalar pelo site pytorch.org/get-started/locally (versão com CUDA)
+# Só para o FLIP-V (leitor de texto do CLIP, usado pelo código oficial):
+ftfy
+regex
+tqdm

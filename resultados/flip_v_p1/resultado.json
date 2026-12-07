@@ -1,0 +1,24 @@
+{
+  "APCER": 0.0,
+  "BPCER": 0.0,
+  "ACER": 0.0,
+  "EER_dev": 0.0,
+  "limiar": 0.40941260821455217,
+  "melhor_epoca": 1,
+  "parametros": {
+    "dados": "saidas",
+    "protocolo": "1",
+    "listas": "oulu/Protocols/Protocol_1",
+    "saida": "resultados\\flip_v_p1",
+    "epocas": "10",
+    "lote": "8",
+    "lr": "1e-06",
+    "paciencia": "4",
+    "workers": "4",
+    "semente": "0",
+    "retomar": "False",
+    "sem_pretreino": "False",
+    "max_lotes": "0",
+    "flip_repo": "C:\\projeto\\seguranca-da-informacao\\externos\\FLIP"
+  }
+}

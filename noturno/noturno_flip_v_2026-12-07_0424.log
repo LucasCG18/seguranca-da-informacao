@@ -1,0 +1,10 @@
+﻿[2026-12-07 04:24:07] Inicio: metodo=flip_v protocolos=1,2 ensaio=False
+[2026-12-07 04:24:15] P1 tentativa 1 : python treino/flip_v.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1 --saida resultados\flip_v_p1
+[2026-12-07 05:03:35] P1 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-07 05:03:35] P1: ok em 0.655 h
+[2026-12-07 05:03:43] P2 tentativa 1 : python treino/flip_v.py --dados saidas --protocolo 2 --listas oulu/Protocols/Protocol_2 --saida resultados\flip_v_p2
+[2026-12-07 05:34:47] P2 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-07 05:34:47] P2: ok em 0.518 h
+[2026-12-07 05:34:47] Fim de todos os protocolos.
+[2026-12-07 05:34:49] Tarefa agendada 'Treino flip_v P1-2' removida.
+[2026-12-07 05:34:49] Suspendendo o computador em 60 s.

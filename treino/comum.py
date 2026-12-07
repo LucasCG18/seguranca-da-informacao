@@ -130,6 +130,13 @@ def notas_por_video(itens, notas):
     return {video: float(np.mean(v)) for video, v in por_video.items()}
 
 
+def salvar_pesos(objeto, caminho):
+    """Grava num arquivo temporário e só então troca: se o programa cair no meio, o arquivo anterior continua bom."""
+    temporario = Path(str(caminho) + ".tmp")
+    torch.save(objeto, temporario)
+    temporario.replace(caminho)
+
+
 def salvar_notas(caminho, itens, notas):
     with open(caminho, "w", newline="", encoding="utf-8") as arquivo:
         escritor = csv.writer(arquivo, lineterminator="\n")
@@ -226,7 +233,7 @@ def executar(metodo, args):
             estado["epoca"] = epoca
             if eer < estado["melhor_eer"]:
                 estado.update(melhor_eer=eer, melhor_epoca=epoca, sem_melhora=0)
-                torch.save(modelo.state_dict(), melhor)  # a melhor época fica salva em disco
+                salvar_pesos(modelo.state_dict(), melhor)  # a melhor época fica salva em disco
             else:
                 estado["sem_melhora"] += 1
             texto = (f"época {epoca}: perda {np.mean(perdas):.4f}, EER no Dev {eer:.2%}, melhor {estado['melhor_eer']:.2%} "
@@ -234,7 +241,7 @@ def executar(metodo, args):
             print(texto, flush=True)
             log.write(texto + "\n")
             log.flush()
-            torch.save({"modelo": modelo.state_dict(), "otimizador": otimizador.state_dict(),
+            salvar_pesos({"modelo": modelo.state_dict(), "otimizador": otimizador.state_dict(),
                         "agendador": agendador.state_dict(), "estado": estado}, ultimo)
     except torch.cuda.OutOfMemoryError:
         sys.exit("Faltou memória na placa de vídeo: rode de novo com --lote menor (8, 4 ou 2).")

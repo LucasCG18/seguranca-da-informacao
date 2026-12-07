@@ -1,0 +1,12 @@
+﻿{
+    "protocolo":  2,
+    "status":  "ok",
+    "inicio":  "2026-12-07T05:03:43.8940018-03:00",
+    "fim":  "2026-12-07T05:34:47.8771851-03:00",
+    "duracao_horas":  0.518,
+    "tentativas":  1,
+    "codigos_saida":  [
+                          0
+                      ],
+    "comando":  "python treino/flip_v.py --dados saidas --protocolo 2 --listas oulu/Protocols/Protocol_2 --saida resultados\\flip_v_p2"
+}

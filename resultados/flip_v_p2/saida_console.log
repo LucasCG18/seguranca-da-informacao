@@ -1,0 +1,29 @@
+﻿
+===== tentativa 1  2026-12-07T05:03:43.8940018-03:00  args: treino/flip_v.py --dados saidas --protocolo 2 --listas oulu/Protocols/Protocol_2 --saida resultados\flip_v_p2 =====
+C:\projeto\seguranca-da-informacao\.venv\Lib\site-packages\torch\jit\_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
+época 1: perda 0.0370, EER no Dev 0.00%, melhor 0.00% (época 1), 5.0 min, 48 quadros/s, memória máx. da placa 1.8 GB
+época 2: perda 0.0076, EER no Dev 0.00%, melhor 0.00% (época 1), 5.0 min, 48 quadros/s, memória máx. da placa 1.8 GB
+época 3: perda 0.0077, EER no Dev 0.00%, melhor 0.00% (época 1), 5.0 min, 48 quadros/s, memória máx. da placa 1.8 GB
+época 4: perda 0.0002, EER no Dev 0.00%, melhor 0.00% (época 1), 5.0 min, 48 quadros/s, memória máx. da placa 1.8 GB
+época 5: perda 0.0000, EER no Dev 0.00%, melhor 0.00% (época 1), 5.0 min, 48 quadros/s, memória máx. da placa 1.8 GB
+Parada antecipada: sem melhora no Dev.
+
+Melhor época: 1
+Dev:  EER = 0.00%, limiar = 0.823534
+Test: APCER = 0.56%  BPCER = 0.56%  ACER = 0.56%
+  APCER impressao: 0.56% de 360 vídeos
+  APCER replay: 0.56% de 360 vídeos
+Taxa de erro por grupo no Test:
+  real             0.56% de 360
+  impressora 2     0.56% de 360
+  tela 2           0.56% de 360
+  celular 1        0.56% de 180
+  celular 2        0.00% de 180
+  celular 3        0.00% de 180
+  celular 4        1.11% de 180
+  celular 5        1.11% de 180
+  celular 6        0.56% de 180
+  sessao 1         1.39% de 360
+  sessao 2         0.00% de 360
+  sessao 3         0.28% de 360

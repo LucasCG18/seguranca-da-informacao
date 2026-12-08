@@ -1,4 +1,4 @@
-# Roda os treinos de um metodo, um protocolo depois do outro, sem precisar de ninguem no computador.
+# Roda os treinos de um ou mais metodos, um protocolo depois do outro, sem precisar de ninguem no computador.
 # - impede o Windows de dormir enquanto treina;
 # - se o Python cair, tenta de novo com --retomar (ate 4 tentativas por protocolo);
 # - pula protocolos que ja tem resultado.json (nunca sobrescreve um resultado pronto);
@@ -7,9 +7,10 @@
 # - no fim, suspende o computador (a menos que -SemSuspender).
 #
 # Uso:  powershell -ExecutionPolicy Bypass -File noturno\rodar_treinos.ps1 -Metodo flip_v -Protocolos 1,2
+#       varios metodos em sequencia (suspende so no fim de todos):  -Metodo "lmfd_pad,ssan_r"
 # Ensaio rapido (nao suspende, saida em resultados\ensaio_*):  ... -Ensaio
 param(
-    [string]$Metodo = "flip_v",
+    [string]$Metodo = "flip_v",    # um ou mais, separados por virgula
     [string]$Protocolos = "1,2",   # texto, porque -File nao converte "1,2" em lista
     [switch]$Ensaio,
     [switch]$SemSuspender,
@@ -20,10 +21,15 @@ param(
 $ErrorActionPreference = "Continue"
 $listaProtocolos = @($Protocolos -split "[,; ]+" | Where-Object { $_ } | ForEach-Object { [int]$_ })
 foreach ($p in $listaProtocolos) { if ($p -notin 1, 2) { throw "Protocolo invalido: $p (use 1 e/ou 2)" } }
+$listaMetodos = @($Metodo -split "[,; ]+" | Where-Object { $_ })
+foreach ($m in $listaMetodos) {
+    if (-not (Test-Path (Join-Path $Projeto "treino\$m.py"))) { throw "Metodo invalido: $m (nao existe treino\$m.py)" }
+}
+$nomeMetodos = $listaMetodos -join "+"
 $py = Join-Path $Projeto ".venv\Scripts\python.exe"
 $pastaNoturno = Split-Path -Parent $MyInvocation.MyCommand.Path
 $carimbo = Get-Date -Format "yyyy-MM-dd_HHmm"
-$logGeral = Join-Path $pastaNoturno "noturno_$($Metodo)_$carimbo.log"
+$logGeral = Join-Path $pastaNoturno "noturno_$($nomeMetodos)_$carimbo.log"
 $env:PYTHONUTF8 = "1"
 $env:PYTHONIOENCODING = "utf-8"
 
@@ -39,18 +45,20 @@ Add-Type -Namespace Win32 -Name Energia -MemberDefinition @"
 [void][Win32.Energia]::SetThreadExecutionState([uint32]"0x80000001")  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
 
 Set-Location $Projeto
-Escrever "Inicio: metodo=$Metodo protocolos=$($listaProtocolos -join ',') ensaio=$Ensaio"
+Escrever "Inicio: metodos=$($listaMetodos -join ',') protocolos=$($listaProtocolos -join ',') ensaio=$Ensaio"
 $resumo = @()
 
-foreach ($p in $listaProtocolos) {
-    $nomeSaida = if ($Ensaio) { "ensaio_$($Metodo)_p$p" } else { "$($Metodo)_p$p" }
+$pares = foreach ($m in $listaMetodos) { foreach ($p in $listaProtocolos) { [pscustomobject]@{ m = $m; p = $p } } }
+foreach ($par in $pares) {
+    $m = $par.m; $p = $par.p
+    $nomeSaida = if ($Ensaio) { "ensaio_$($m)_p$p" } else { "$($m)_p$p" }
     $saida = Join-Path "resultados" $nomeSaida
     $saidaAbs = Join-Path $Projeto $saida
     New-Item -ItemType Directory -Force -Path $saidaAbs | Out-Null
     $resultado = Join-Path $saidaAbs "resultado.json"
     if (Test-Path $resultado) {
-        Escrever "P$p ja tem resultado.json; pulando para nao sobrescrever."
-        $resumo += [ordered]@{ protocolo = $p; status = "ja_existia" }
+        Escrever "$m P$p ja tem resultado.json; pulando para nao sobrescrever."
+        $resumo += [ordered]@{ metodo = $m; protocolo = $p; status = "ja_existia" }
         continue
     }
 
@@ -80,7 +88,7 @@ foreach ($p in $listaProtocolos) {
         }
     } -ArgumentList $gpuCsv, $consulta
 
-    $argsBase = "treino/$Metodo.py --dados saidas --protocolo $p --listas oulu/Protocols/Protocol_$p --saida $saida"
+    $argsBase = "treino/$m.py --dados saidas --protocolo $p --listas oulu/Protocols/Protocol_$p --saida $saida"
     if ($Ensaio) { $argsBase += " --max-lotes 3 --epocas 2" }
     $console = Join-Path $saidaAbs "saida_console.log"
     $inicio = Get-Date
@@ -91,16 +99,16 @@ foreach ($p in $listaProtocolos) {
         $tentativa++
         $extra = ""
         if ($tentativa -gt 1 -or (Test-Path (Join-Path $saidaAbs "ultimo.pth"))) { $extra = " --retomar" }
-        Escrever "P$p tentativa $tentativa : python $argsBase$extra"
+        Escrever "$m P$p tentativa $tentativa : python $argsBase$extra"
         "`n===== tentativa $tentativa  $(Get-Date -Format o)  args: $argsBase$extra =====" | Out-File $console -Append -Encoding UTF8
         cmd /c "`"$py`" -X utf8 $argsBase$extra >> `"$console`" 2>&1"
         $codigo = $LASTEXITCODE
         $codigos += $codigo
         $ok = ($codigo -eq 0) -and (Test-Path $resultado)
-        Escrever "P$p tentativa $tentativa terminou com codigo $codigo (resultado: $ok)"
+        Escrever "$m P$p tentativa $tentativa terminou com codigo $codigo (resultado: $ok)"
         if (-not $ok) {
             if ((Get-Content $console -Tail 5 -ErrorAction SilentlyContinue) -match "Faltou mem") {
-                Escrever "P${p}: faltou memoria na placa; nao adianta repetir com o mesmo lote."
+                Escrever "$m P${p}: faltou memoria na placa; nao adianta repetir com o mesmo lote."
                 break
             }
             Start-Sleep -Seconds 60
@@ -109,16 +117,16 @@ foreach ($p in $listaProtocolos) {
     if ($monitor) { Stop-Job $monitor -ErrorAction SilentlyContinue; Remove-Job $monitor -Force -ErrorAction SilentlyContinue }
     $fim = Get-Date
     $item = [ordered]@{
-        protocolo = $p; status = $(if ($ok) { "ok" } else { "falhou" }); inicio = $inicio.ToString("o"); fim = $fim.ToString("o")
+        metodo = $m; protocolo = $p; status = $(if ($ok) { "ok" } else { "falhou" }); inicio = $inicio.ToString("o"); fim = $fim.ToString("o")
         duracao_horas = [math]::Round(($fim - $inicio).TotalHours, 3); tentativas = $tentativa; codigos_saida = $codigos
         comando = "python $argsBase"
     }
     $item | ConvertTo-Json | Out-File (Join-Path $saidaAbs "execucao.json") -Encoding UTF8
     $resumo += $item
-    Escrever "P${p}: $($item.status) em $($item.duracao_horas) h"
+    Escrever "$m P${p}: $($item.status) em $($item.duracao_horas) h"
 }
 
-$resumo | ConvertTo-Json -Depth 4 | Out-File (Join-Path $pastaNoturno "resumo_$($Metodo)_$carimbo.json") -Encoding UTF8
+$resumo | ConvertTo-Json -Depth 4 | Out-File (Join-Path $pastaNoturno "resumo_$($nomeMetodos)_$carimbo.json") -Encoding UTF8
 Escrever "Fim de todos os protocolos."
 [void][Win32.Energia]::SetThreadExecutionState([uint32]"0x80000000")  # libera o sistema para dormir
 

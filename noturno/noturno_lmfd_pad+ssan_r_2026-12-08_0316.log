@@ -1,0 +1,16 @@
+﻿[2026-12-08 03:16:00] Inicio: metodos=lmfd_pad,ssan_r protocolos=1,2 ensaio=False
+[2026-12-08 03:16:09] lmfd_pad P1 tentativa 1 : python treino/lmfd_pad.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1 --saida resultados\lmfd_pad_p1
+[2026-12-08 04:16:45] lmfd_pad P1 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-08 04:16:45] lmfd_pad P1: ok em 1.01 h
+[2026-12-08 04:16:53] lmfd_pad P2 tentativa 1 : python treino/lmfd_pad.py --dados saidas --protocolo 2 --listas oulu/Protocols/Protocol_2 --saida resultados\lmfd_pad_p2
+[2026-12-08 06:16:11] lmfd_pad P2 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-08 06:16:11] lmfd_pad P2: ok em 1.988 h
+[2026-12-08 06:16:21] ssan_r P1 tentativa 1 : python treino/ssan_r.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1 --saida resultados\ssan_r_p1
+[2026-12-08 06:58:10] ssan_r P1 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-08 06:58:10] ssan_r P1: ok em 0.697 h
+[2026-12-08 06:58:17] ssan_r P2 tentativa 1 : python treino/ssan_r.py --dados saidas --protocolo 2 --listas oulu/Protocols/Protocol_2 --saida resultados\ssan_r_p2
+[2026-12-08 07:33:42] ssan_r P2 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-08 07:33:42] ssan_r P2: ok em 0.59 h
+[2026-12-08 07:33:42] Fim de todos os protocolos.
+[2026-12-08 07:33:44] Tarefa agendada 'Treino lmfd_pad+ssan_r P1-2' removida.
+[2026-12-08 07:33:44] Suspendendo o computador em 60 s.

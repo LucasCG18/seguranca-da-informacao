@@ -7,9 +7,9 @@ param(
     [switch]$Ensaio,
     [switch]$SemSuspender
 )
-$nome = "Treino $Metodo P$($Protocolos -replace '[,; ]+', '-')" + $(if ($Ensaio) { " (ensaio)" } else { "" })
+$nome = "Treino $($Metodo -replace '[,; ]+', '+') P$($Protocolos -replace '[,; ]+', '-')" + $(if ($Ensaio) { " (ensaio)" } else { "" })
 $argumentos = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSScriptRoot\rodar_treinos.ps1`" " +
-              "-Metodo $Metodo -Protocolos `"$Protocolos`" -NomeTarefa `"$nome`""
+              "-Metodo `"$Metodo`" -Protocolos `"$Protocolos`" -NomeTarefa `"$nome`""
 if ($Ensaio) { $argumentos += " -Ensaio" }
 if ($SemSuspender) { $argumentos += " -SemSuspender" }
 $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $argumentos -WorkingDirectory (Split-Path -Parent $PSScriptRoot)

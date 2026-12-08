@@ -1,0 +1,18 @@
+Melhor época: 1
+Dev:  EER = 1.11%, limiar = 0.813946
+Test: APCER = 1.25%  BPCER = 25.00%  ACER = 13.12%
+  APCER impressao: 0.42% de 240 vídeos
+  APCER replay: 1.25% de 240 vídeos
+Taxa de erro por grupo no Test:
+  real            25.00% de 120
+  impressora 1     0.00% de 120
+  impressora 2     0.83% de 120
+  tela 1           1.67% de 120
+  tela 2           0.83% de 120
+  celular 1        4.00% de 100
+  celular 2        7.00% de 100
+  celular 3        5.00% de 100
+  celular 4        8.00% de 100
+  celular 5        5.00% de 100
+  celular 6        5.00% de 100
+  sessao 3         5.67% de 600

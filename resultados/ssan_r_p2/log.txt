@@ -1,0 +1,14 @@
+época 1: perda 0.3319, EER no Dev 2.22%, melhor 2.22% (época 1), 2.1 min, 113 quadros/s, memória máx. da placa 1.0 GB
+época 2: perda 0.1484, EER no Dev 1.20%, melhor 1.20% (época 2), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 3: perda 0.1515, EER no Dev 1.85%, melhor 1.20% (época 2), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 4: perda 0.1608, EER no Dev 0.74%, melhor 0.74% (época 4), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 5: perda 0.1476, EER no Dev 0.74%, melhor 0.74% (época 4), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 6: perda 0.1206, EER no Dev 0.74%, melhor 0.74% (época 4), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 7: perda 0.1351, EER no Dev 0.83%, melhor 0.74% (época 4), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 8: perda 0.1642, EER no Dev 0.09%, melhor 0.09% (época 8), 2.1 min, 113 quadros/s, memória máx. da placa 1.0 GB
+época 9: perda 0.1215, EER no Dev 1.11%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 10: perda 0.1453, EER no Dev 1.48%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 11: perda 0.1140, EER no Dev 0.37%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 12: perda 0.1138, EER no Dev 0.37%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 13: perda 0.1307, EER no Dev 0.74%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 14: perda 0.1090, EER no Dev 0.37%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB

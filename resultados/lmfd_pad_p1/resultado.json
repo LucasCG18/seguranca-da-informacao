@@ -1,0 +1,24 @@
+{
+  "APCER": 0.0125,
+  "BPCER": 0.25,
+  "ACER": 0.13125,
+  "EER_dev": 0.011111111111111112,
+  "limiar": 0.8139459997415543,
+  "melhor_epoca": 1,
+  "parametros": {
+    "dados": "saidas",
+    "protocolo": "1",
+    "listas": "oulu/Protocols/Protocol_1",
+    "saida": "resultados\\lmfd_pad_p1",
+    "epocas": "30",
+    "lote": "16",
+    "lr": "0.001",
+    "paciencia": "6",
+    "workers": "4",
+    "semente": "0",
+    "retomar": "False",
+    "sem_pretreino": "False",
+    "max_lotes": "0",
+    "lmfd_repo": "C:\\projeto\\seguranca-da-informacao\\externos\\LMFD-PAD"
+  }
+}

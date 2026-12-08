@@ -1,0 +1,13 @@
+﻿{
+    "metodo":  "lmfd_pad",
+    "protocolo":  1,
+    "status":  "ok",
+    "inicio":  "2026-12-08T03:16:09.3301249-03:00",
+    "fim":  "2026-12-08T04:16:45.6553645-03:00",
+    "duracao_horas":  1.01,
+    "tentativas":  1,
+    "codigos_saida":  [
+                          0
+                      ],
+    "comando":  "python treino/lmfd_pad.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1 --saida resultados\\lmfd_pad_p1"
+}

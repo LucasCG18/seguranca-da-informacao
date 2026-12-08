@@ -1,0 +1,37 @@
+﻿
+===== tentativa 1  2026-12-08T06:58:17.8751752-03:00  args: treino/ssan_r.py --dados saidas --protocolo 2 --listas oulu/Protocols/Protocol_2 --saida resultados\ssan_r_p2 =====
+Domínios (sessões) no treino: [1, 2, 3]
+época 1: perda 0.3319, EER no Dev 2.22%, melhor 2.22% (época 1), 2.1 min, 113 quadros/s, memória máx. da placa 1.0 GB
+época 2: perda 0.1484, EER no Dev 1.20%, melhor 1.20% (época 2), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 3: perda 0.1515, EER no Dev 1.85%, melhor 1.20% (época 2), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 4: perda 0.1608, EER no Dev 0.74%, melhor 0.74% (época 4), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 5: perda 0.1476, EER no Dev 0.74%, melhor 0.74% (época 4), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 6: perda 0.1206, EER no Dev 0.74%, melhor 0.74% (época 4), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 7: perda 0.1351, EER no Dev 0.83%, melhor 0.74% (época 4), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 8: perda 0.1642, EER no Dev 0.09%, melhor 0.09% (época 8), 2.1 min, 113 quadros/s, memória máx. da placa 1.0 GB
+época 9: perda 0.1215, EER no Dev 1.11%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 10: perda 0.1453, EER no Dev 1.48%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 11: perda 0.1140, EER no Dev 0.37%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 12: perda 0.1138, EER no Dev 0.37%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 13: perda 0.1307, EER no Dev 0.74%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+época 14: perda 0.1090, EER no Dev 0.37%, melhor 0.09% (época 8), 2.1 min, 114 quadros/s, memória máx. da placa 1.0 GB
+Parada antecipada: sem melhora no Dev.
+
+Melhor época: 8
+Dev:  EER = 0.09%, limiar = 0.813390
+Test: APCER = 7.50%  BPCER = 4.44%  ACER = 5.97%
+  APCER impressao: 7.50% de 360 vídeos
+  APCER replay: 1.39% de 360 vídeos
+Taxa de erro por grupo no Test:
+  real             4.44% de 360
+  impressora 2     7.50% de 360
+  tela 2           1.39% de 360
+  celular 1        3.89% de 180
+  celular 2        7.78% de 180
+  celular 3        1.67% de 180
+  celular 4        3.89% de 180
+  celular 5        3.33% de 180
+  celular 6        6.11% de 180
+  sessao 1         8.33% de 360
+  sessao 2         3.06% de 360
+  sessao 3         1.94% de 360

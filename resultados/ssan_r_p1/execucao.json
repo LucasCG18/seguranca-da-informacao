@@ -1,0 +1,13 @@
+﻿{
+    "metodo":  "ssan_r",
+    "protocolo":  1,
+    "status":  "ok",
+    "inicio":  "2026-12-08T06:16:21.2935277-03:00",
+    "fim":  "2026-12-08T06:58:10.1984430-03:00",
+    "duracao_horas":  0.697,
+    "tentativas":  1,
+    "codigos_saida":  [
+                          0
+                      ],
+    "comando":  "python treino/ssan_r.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1 --saida resultados\\ssan_r_p1"
+}

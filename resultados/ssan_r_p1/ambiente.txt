@@ -1,0 +1,70 @@
+﻿Data: 2026-12-08T06:16:11.8523218-03:00
+Commit: 0742f1c8c9f125fd081a46bf3e71480aec806d5d
+Submodulos:
+ 4f95def259e135a0cbaff1d770f559ca739c4c9f externos/FLIP (heads/main)
+ 47d699ad7e3ba1b199e8bbaa1e60cb64930d8ea8 externos/LMFD-PAD (heads/main)
+ f4c2cbcd351a57766fc2ee7b83bde620c5cb00fc externos/SSAN (heads/main)
+Alteracoes locais em relacao ao commit:
+Python: Python 3.12.10
+torch 2.15.0+cu134 cuda 13.4 cudnn 92600
+torchvision 0.29.2+cu134 numpy 2.5.4 opencv 5.1.0
+placa NVIDIA GeForce RTX 3050 6GB Laptop GPU
+Tue Dec  8 06:16:20 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 617.42                 KMD Version: 617.42        CUDA UMD Version: 13.4     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3050 ...  WDDM  |   00000000:01:00.0  On |                  N/A |
+| N/A   55C    P8              7W /   95W |     778MiB /   6144MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1876    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A            4652    C+G   ...iles\Riot Vanguard\vgtray.exe      N/A      |
+|    0   N/A  N/A            7068    C+G   ...yb3d8bbwe\WindowsTerminal.exe      N/A      |
+|    0   N/A  N/A            7808    C+G   ....0.4370.61\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           11156    C+G   ...s\Win64\EpicGamesLauncher.exe      N/A      |
+|    0   N/A  N/A           11344    C+G   ....0.4370.61\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           12756    C+G   ...ntrolPanel\SystemSettings.exe      N/A      |
+|    0   N/A  N/A           18264    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           18696    C+G   ...em_tray\lghub_system_tray.exe      N/A      |
+|    0   N/A  N/A           19224    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
+|    0   N/A  N/A           22348    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           24752    C+G   ...ayRenderer-Win64-Shipping.exe      N/A      |
+|    0   N/A  N/A           25824    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A           26124    C+G   ...aries\Win64\EpicWebHelper.exe      N/A      |
+|    0   N/A  N/A           26912    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           27332    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           28560    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           29200    C+G   ...ows\System32\NahimicSvc64.exe      N/A      |
+|    0   N/A  N/A           30248    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           30448    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+pip freeze:
+colorama==0.4.6
+filelock==4.2.4
+fsspec==2026.9.0
+ftfy==6.3.1
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+mpmath==1.3.0
+networkx==3.7
+numpy==2.5.4
+opencv-python==5.1.0.95
+pillow==13.0.0
+regex==2026.12.6
+setuptools==78.1.0
+sympy==1.14.0
+torch==2.15.0+cu134
+torchvision==0.29.2+cu134
+tqdm==4.70.1
+typing_extensions==4.16.0
+wcwidth==0.9.6

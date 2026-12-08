@@ -1,0 +1,25 @@
+{
+  "APCER": 0.10416666666666667,
+  "BPCER": 0.05,
+  "ACER": 0.07708333333333334,
+  "EER_dev": 0.005555555555555556,
+  "limiar": 0.7131005823612213,
+  "melhor_epoca": 7,
+  "parametros": {
+    "dados": "saidas",
+    "protocolo": "1",
+    "listas": "oulu/Protocols/Protocol_1",
+    "saida": "resultados\\ssan_r_p1",
+    "epocas": "30",
+    "lote": "16",
+    "lr": "0.0001",
+    "paciencia": "6",
+    "workers": "4",
+    "semente": "0",
+    "retomar": "False",
+    "sem_pretreino": "False",
+    "max_lotes": "0",
+    "ssan_repo": "C:\\projeto\\seguranca-da-informacao\\externos\\SSAN",
+    "passo_lr": "10"
+  }
+}

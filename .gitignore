@@ -16,3 +16,9 @@ __pycache__/
 
 oulu/
 resultados/*/*.pth
+
+# Exceções: gráficos e tabelas da análise (só números, sem rostos; ver analise/README.md)
+!analise/figuras/*.png
+!analise/tabelas/*.csv
+# As notas e erros por vídeo em resultados/ são adicionados com git add -f (decisão do grupo:
+# dados derivados sem imagens vão para o repositório privado; os .pth nunca vão).

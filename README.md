@@ -17,6 +17,8 @@ Não será preciso criar ataques: eles já vêm gravados na base.
 
 Por **falta de tempo**, serão executados apenas os **Protocolos I** (iluminação e cenário diferentes) **e II** (impressora e tela diferentes). Os demais protocolos da base ficam como [próximos passos](#próximos-passos). Por isso, o trabalho não permite concluir como os métodos se comportam em um celular não visto no treino.
 
+Depois, sobrou tempo para um **teste exploratório do Protocolo III** (2 das 6 dobras, parcial), registrado em [PROTOCOLO_3.md](PROTOCOLO_3.md). Ele dá uma indicação, mas não muda essa conclusão.
+
 ## A base OULU-NPU
 
 São **4950 vídeos** de 55 pessoas, com cerca de 5 segundos cada, gravados pela câmera frontal de 6 smartphones, em 3 sessões com iluminação e cenário diferentes. Os ataques são de dois tipos, **impressão** (2 impressoras) e **replay de vídeo** (2 telas).
@@ -72,7 +74,7 @@ P = impressora, D = tela.
 | FLIP-V | [ICCV 2023](https://arxiv.org/abs/2309.16649) | https://github.com/koushiksrivats/FLIP |
 | SSAN-R | [CVPR 2022](https://arxiv.org/abs/2203.05340) | https://github.com/wangzhuo2019/SSAN |
 
-Os três foram escolhidos por terem artigo publicado e código público, e por parecerem viáveis na GPU que temos (**RTX 3050**). Ainda não rodamos nenhum deles.
+Os três foram escolhidos por terem artigo publicado e código público, e por parecerem viáveis na GPU que temos (**RTX 3050**). Os três já foram treinados e avaliados nos Protocolos I e II; ver [Resultados](#resultados).
 
 ### 1. LMFD-PAD (WACV 2022): frequência + imagem
 
@@ -98,6 +100,8 @@ Separa o que a imagem mostra (**conteúdo**) das características visuais ligada
 | LMFD-PAD | 1,5 | 2,0 |
 | FLIP-V | sem resultado consultado | |
 | SSAN-R | sem resultado consultado | |
+
+**Pendente:** a busca dos números publicados do FLIP-V e do SSAN-R e a comparação com os nossos ficam para uma próxima etapa.
 
 São números dos próprios autores; nossa reprodução pode ficar diferente.
 
@@ -141,6 +145,24 @@ Em todas, **quanto menor, melhor**.
 
 Fonte: [competição de PAD móvel, IJCB 2017](https://publications.idiap.ch/attachments/papers/2018/Boulkenafet_IJCB-2017_2017.pdf).
 
+## Resultados
+
+ACER no Test (%), com o limiar escolhido no Dev pelo EER. Menor é melhor.
+
+| Método | Protocolo I | Protocolo II | P3 exploratório (2 dobras, parcial) |
+|---|---|---|---|
+| LMFD-PAD | 13,12 | 5,83 | 11,56 ± 10,75 |
+| FLIP-V | **0,00** | **0,56** | 4,79 ± 1,47 |
+| SSAN-R | 7,71 | 5,97 | 13,12 ± 2,65 |
+| Melhor fusão | 0,00 (várias) | 0,56 (média ponderada e outras) | 3,33 ± 2,36 (atributos FLIP-V + SSAN-R) |
+
+- **Onde estão os dados:** cada treino está em `resultados/<método>_p<protocolo>/` e cada fusão em `resultados/fusao_p<protocolo>/`. O que sai em cada pasta está descrito em [`treino/README.md`](treino/README.md#o-que-sai-em-resultadosmétodo_pn).
+- **Análise:** [`analise/`](analise/README.md) tem as tabelas e os gráficos, por material de ataque, celular, sessão, limiar, curvas de treino, complementaridade, fusão e custo, além das observações sobre cada método.
+- **Protocolo 3:** é só um teste exploratório. Usa 2 das 6 dobras e só os vídeos que tinham quadros extraídos. Ver [PROTOCOLO_3.md](PROTOCOLO_3.md) antes de usar esses números.
+- **Como os treinos foram rodados:** à noite, pelo Agendador do Windows ([`noturno/`](noturno/rodar_treinos.ps1)). Os registros de cada noite estão em `noturno/*.log`.
+- **Uma só semente por treino:** diferenças pequenas entre métodos podem ser ruído.
+- **Os pesos (`.pth`) não estão no repositório** (até 1 GB cada). Para refazer a fusão ou a análise de atributos é preciso treinar de novo ou pedir os arquivos a quem treinou.
+
 ## Análise do ponto de vista de segurança
 
 - **Modelo de ameaça:** quem é o atacante, o que ele precisa (uma foto ou um vídeo da vítima) e quanto custa o ataque.
@@ -153,13 +175,15 @@ Fonte: [competição de PAD móvel, IJCB 2017](https://publications.idiap.ch/att
 
 Para **cada algoritmo**:
 
-- [ ] Como funciona, passo a passo, e referências
-- [ ] Parâmetros e detalhes de implementação
-- [ ] APCER, BPCER e ACER nos Protocolos I e II
-- [ ] Acertos e erros separados por tipo de ataque, impressora, tela, celular e sessão
-- [ ] Exemplos de falha, com explicação provável (iluminação, reflexo, desfoque, moiré, pose, falha na detecção dos olhos)
-- [ ] Custo: tempo por vídeo e tamanho do modelo
-- [ ] Limitações e comparação com a literatura
+Situação dos dados para cada item. Marcado = os números ou o material já estão no repositório; o texto do relatório ainda precisa ser escrito.
+
+- [x] Como funciona, passo a passo, e referências: esta página e `treino/<método>.md`
+- [x] Parâmetros e detalhes de implementação: `treino/<método>.md` e `parametros` em cada `resultado.json`
+- [x] APCER, BPCER e ACER nos Protocolos I e II: [Resultados](#resultados) e `analise/TABELAS.md`
+- [x] Acertos e erros separados por tipo de ataque, impressora, tela, celular e sessão: `analise/tabelas/erro_por_condicao.csv` e figuras 02 e 03
+- [ ] Exemplos de falha, com explicação provável (iluminação, reflexo, desfoque, moiré, pose, falha na detecção dos olhos): os vídeos errados estão em `erros.csv`, mas os quadros só podem ser vistos na máquina de quem tem a base, porque o termo de uso não permite publicar rostos
+- [x] Custo: tempo por vídeo e tamanho do modelo: `analise/tabelas/custo.csv`
+- [ ] Limitações e comparação com a literatura: as limitações estão em `analise/README.md` e em `PROTOCOLO_3.md`; a comparação com a literatura está pendente
 
 ## Fusão dos três métodos
 

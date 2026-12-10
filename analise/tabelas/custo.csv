@@ -1,0 +1,4 @@
+metodo,parametros_milhoes,inferencia_quadros_s,inferencia_ms_por_video_10_quadros,treino_quadros_s,minutos_por_epoca_p1,memoria_max_gb_p1,horas_p1,horas_p2,horas_p3_1,horas_p3_2
+lmfd_pad,102.2,113,88.2,45,7.2,3.1,1.01,1.988,2.995,2.466
+flip_v,86.6,182,54.9,48,6.7,1.8,0.655,0.518,0.657,0.651
+ssan_r,8.1,368,27.2,114,2.8,1.0,0.697,0.59,0.757,0.386

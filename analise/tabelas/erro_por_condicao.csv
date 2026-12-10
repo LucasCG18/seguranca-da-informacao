@@ -1,0 +1,199 @@
+protocolo,metodo,campo,valor,classe,videos,erros,taxa
+p1,lmfd_pad,arquivo,real,real,120,30,0.25
+p1,lmfd_pad,arquivo,impressora 1,ataque,120,0,0.0
+p1,lmfd_pad,arquivo,impressora 2,ataque,120,1,0.008333333333333333
+p1,lmfd_pad,arquivo,tela 1,ataque,120,2,0.016666666666666666
+p1,lmfd_pad,arquivo,tela 2,ataque,120,1,0.008333333333333333
+p1,lmfd_pad,celular,1,real,20,4,0.2
+p1,lmfd_pad,celular,1,ataque,80,0,0.0
+p1,lmfd_pad,celular,2,real,20,5,0.25
+p1,lmfd_pad,celular,2,ataque,80,2,0.025
+p1,lmfd_pad,celular,3,real,20,4,0.2
+p1,lmfd_pad,celular,3,ataque,80,1,0.0125
+p1,lmfd_pad,celular,4,real,20,7,0.35
+p1,lmfd_pad,celular,4,ataque,80,1,0.0125
+p1,lmfd_pad,celular,5,real,20,5,0.25
+p1,lmfd_pad,celular,5,ataque,80,0,0.0
+p1,lmfd_pad,celular,6,real,20,5,0.25
+p1,lmfd_pad,celular,6,ataque,80,0,0.0
+p1,lmfd_pad,sessao,3,real,120,30,0.25
+p1,lmfd_pad,sessao,3,ataque,480,4,0.008333333333333333
+p1,flip_v,arquivo,real,real,120,0,0.0
+p1,flip_v,arquivo,impressora 1,ataque,120,0,0.0
+p1,flip_v,arquivo,impressora 2,ataque,120,0,0.0
+p1,flip_v,arquivo,tela 1,ataque,120,0,0.0
+p1,flip_v,arquivo,tela 2,ataque,120,0,0.0
+p1,flip_v,celular,1,real,20,0,0.0
+p1,flip_v,celular,1,ataque,80,0,0.0
+p1,flip_v,celular,2,real,20,0,0.0
+p1,flip_v,celular,2,ataque,80,0,0.0
+p1,flip_v,celular,3,real,20,0,0.0
+p1,flip_v,celular,3,ataque,80,0,0.0
+p1,flip_v,celular,4,real,20,0,0.0
+p1,flip_v,celular,4,ataque,80,0,0.0
+p1,flip_v,celular,5,real,20,0,0.0
+p1,flip_v,celular,5,ataque,80,0,0.0
+p1,flip_v,celular,6,real,20,0,0.0
+p1,flip_v,celular,6,ataque,80,0,0.0
+p1,flip_v,sessao,3,real,120,0,0.0
+p1,flip_v,sessao,3,ataque,480,0,0.0
+p1,ssan_r,arquivo,real,real,120,6,0.05
+p1,ssan_r,arquivo,impressora 1,ataque,120,18,0.15
+p1,ssan_r,arquivo,impressora 2,ataque,120,7,0.058333333333333334
+p1,ssan_r,arquivo,tela 1,ataque,120,4,0.03333333333333333
+p1,ssan_r,arquivo,tela 2,ataque,120,14,0.11666666666666667
+p1,ssan_r,celular,1,real,20,0,0.0
+p1,ssan_r,celular,1,ataque,80,2,0.025
+p1,ssan_r,celular,2,real,20,1,0.05
+p1,ssan_r,celular,2,ataque,80,12,0.15
+p1,ssan_r,celular,3,real,20,0,0.0
+p1,ssan_r,celular,3,ataque,80,4,0.05
+p1,ssan_r,celular,4,real,20,2,0.1
+p1,ssan_r,celular,4,ataque,80,10,0.125
+p1,ssan_r,celular,5,real,20,0,0.0
+p1,ssan_r,celular,5,ataque,80,11,0.1375
+p1,ssan_r,celular,6,real,20,3,0.15
+p1,ssan_r,celular,6,ataque,80,4,0.05
+p1,ssan_r,sessao,3,real,120,6,0.05
+p1,ssan_r,sessao,3,ataque,480,43,0.08958333333333333
+p2,lmfd_pad,arquivo,real,real,360,25,0.06944444444444445
+p2,lmfd_pad,arquivo,impressora 2,ataque,360,17,0.04722222222222222
+p2,lmfd_pad,arquivo,tela 2,ataque,360,6,0.016666666666666666
+p2,lmfd_pad,celular,1,real,60,7,0.11666666666666667
+p2,lmfd_pad,celular,1,ataque,120,1,0.008333333333333333
+p2,lmfd_pad,celular,2,real,60,3,0.05
+p2,lmfd_pad,celular,2,ataque,120,8,0.06666666666666667
+p2,lmfd_pad,celular,3,real,60,3,0.05
+p2,lmfd_pad,celular,3,ataque,120,1,0.008333333333333333
+p2,lmfd_pad,celular,4,real,60,6,0.1
+p2,lmfd_pad,celular,4,ataque,120,1,0.008333333333333333
+p2,lmfd_pad,celular,5,real,60,2,0.03333333333333333
+p2,lmfd_pad,celular,5,ataque,120,5,0.041666666666666664
+p2,lmfd_pad,celular,6,real,60,4,0.06666666666666667
+p2,lmfd_pad,celular,6,ataque,120,7,0.058333333333333334
+p2,lmfd_pad,sessao,1,real,120,11,0.09166666666666666
+p2,lmfd_pad,sessao,1,ataque,240,11,0.04583333333333333
+p2,lmfd_pad,sessao,2,real,120,9,0.075
+p2,lmfd_pad,sessao,2,ataque,240,8,0.03333333333333333
+p2,lmfd_pad,sessao,3,real,120,5,0.041666666666666664
+p2,lmfd_pad,sessao,3,ataque,240,4,0.016666666666666666
+p2,flip_v,arquivo,real,real,360,2,0.005555555555555556
+p2,flip_v,arquivo,impressora 2,ataque,360,2,0.005555555555555556
+p2,flip_v,arquivo,tela 2,ataque,360,2,0.005555555555555556
+p2,flip_v,celular,1,real,60,1,0.016666666666666666
+p2,flip_v,celular,1,ataque,120,0,0.0
+p2,flip_v,celular,2,real,60,0,0.0
+p2,flip_v,celular,2,ataque,120,0,0.0
+p2,flip_v,celular,3,real,60,0,0.0
+p2,flip_v,celular,3,ataque,120,0,0.0
+p2,flip_v,celular,4,real,60,0,0.0
+p2,flip_v,celular,4,ataque,120,2,0.016666666666666666
+p2,flip_v,celular,5,real,60,1,0.016666666666666666
+p2,flip_v,celular,5,ataque,120,1,0.008333333333333333
+p2,flip_v,celular,6,real,60,0,0.0
+p2,flip_v,celular,6,ataque,120,1,0.008333333333333333
+p2,flip_v,sessao,1,real,120,2,0.016666666666666666
+p2,flip_v,sessao,1,ataque,240,3,0.0125
+p2,flip_v,sessao,2,real,120,0,0.0
+p2,flip_v,sessao,2,ataque,240,0,0.0
+p2,flip_v,sessao,3,real,120,0,0.0
+p2,flip_v,sessao,3,ataque,240,1,0.004166666666666667
+p2,ssan_r,arquivo,real,real,360,16,0.044444444444444446
+p2,ssan_r,arquivo,impressora 2,ataque,360,27,0.075
+p2,ssan_r,arquivo,tela 2,ataque,360,5,0.013888888888888888
+p2,ssan_r,celular,1,real,60,7,0.11666666666666667
+p2,ssan_r,celular,1,ataque,120,0,0.0
+p2,ssan_r,celular,2,real,60,2,0.03333333333333333
+p2,ssan_r,celular,2,ataque,120,12,0.1
+p2,ssan_r,celular,3,real,60,3,0.05
+p2,ssan_r,celular,3,ataque,120,0,0.0
+p2,ssan_r,celular,4,real,60,2,0.03333333333333333
+p2,ssan_r,celular,4,ataque,120,5,0.041666666666666664
+p2,ssan_r,celular,5,real,60,1,0.016666666666666666
+p2,ssan_r,celular,5,ataque,120,5,0.041666666666666664
+p2,ssan_r,celular,6,real,60,1,0.016666666666666666
+p2,ssan_r,celular,6,ataque,120,10,0.08333333333333333
+p2,ssan_r,sessao,1,real,120,8,0.06666666666666667
+p2,ssan_r,sessao,1,ataque,240,22,0.09166666666666666
+p2,ssan_r,sessao,2,real,120,5,0.041666666666666664
+p2,ssan_r,sessao,2,ataque,240,6,0.025
+p2,ssan_r,sessao,3,real,120,3,0.025
+p2,ssan_r,sessao,3,ataque,240,4,0.016666666666666666
+p3_1,lmfd_pad,arquivo,real,real,60,23,0.38333333333333336
+p3_1,lmfd_pad,arquivo,impressora 1,ataque,20,0,0.0
+p3_1,lmfd_pad,arquivo,impressora 2,ataque,60,0,0.0
+p3_1,lmfd_pad,arquivo,tela 1,ataque,20,0,0.0
+p3_1,lmfd_pad,arquivo,tela 2,ataque,60,0,0.0
+p3_1,lmfd_pad,celular,1,real,60,23,0.38333333333333336
+p3_1,lmfd_pad,celular,1,ataque,160,0,0.0
+p3_1,lmfd_pad,sessao,1,real,20,7,0.35
+p3_1,lmfd_pad,sessao,1,ataque,40,0,0.0
+p3_1,lmfd_pad,sessao,2,real,20,12,0.6
+p3_1,lmfd_pad,sessao,2,ataque,40,0,0.0
+p3_1,lmfd_pad,sessao,3,real,20,4,0.2
+p3_1,lmfd_pad,sessao,3,ataque,80,0,0.0
+p3_1,flip_v,arquivo,real,real,60,7,0.11666666666666667
+p3_1,flip_v,arquivo,impressora 1,ataque,20,0,0.0
+p3_1,flip_v,arquivo,impressora 2,ataque,60,0,0.0
+p3_1,flip_v,arquivo,tela 1,ataque,20,0,0.0
+p3_1,flip_v,arquivo,tela 2,ataque,60,0,0.0
+p3_1,flip_v,celular,1,real,60,7,0.11666666666666667
+p3_1,flip_v,celular,1,ataque,160,0,0.0
+p3_1,flip_v,sessao,1,real,20,4,0.2
+p3_1,flip_v,sessao,1,ataque,40,0,0.0
+p3_1,flip_v,sessao,2,real,20,2,0.1
+p3_1,flip_v,sessao,2,ataque,40,0,0.0
+p3_1,flip_v,sessao,3,real,20,1,0.05
+p3_1,flip_v,sessao,3,ataque,80,0,0.0
+p3_1,ssan_r,arquivo,real,real,60,18,0.3
+p3_1,ssan_r,arquivo,impressora 1,ataque,20,0,0.0
+p3_1,ssan_r,arquivo,impressora 2,ataque,60,0,0.0
+p3_1,ssan_r,arquivo,tela 1,ataque,20,0,0.0
+p3_1,ssan_r,arquivo,tela 2,ataque,60,0,0.0
+p3_1,ssan_r,celular,1,real,60,18,0.3
+p3_1,ssan_r,celular,1,ataque,160,0,0.0
+p3_1,ssan_r,sessao,1,real,20,6,0.3
+p3_1,ssan_r,sessao,1,ataque,40,0,0.0
+p3_1,ssan_r,sessao,2,real,20,9,0.45
+p3_1,ssan_r,sessao,2,ataque,40,0,0.0
+p3_1,ssan_r,sessao,3,real,20,3,0.15
+p3_1,ssan_r,sessao,3,ataque,80,0,0.0
+p3_2,lmfd_pad,arquivo,real,real,60,1,0.016666666666666666
+p3_2,lmfd_pad,arquivo,impressora 1,ataque,20,0,0.0
+p3_2,lmfd_pad,arquivo,impressora 2,ataque,60,5,0.08333333333333333
+p3_2,lmfd_pad,arquivo,tela 1,ataque,20,0,0.0
+p3_2,lmfd_pad,arquivo,tela 2,ataque,60,0,0.0
+p3_2,lmfd_pad,celular,2,real,60,1,0.016666666666666666
+p3_2,lmfd_pad,celular,2,ataque,160,5,0.03125
+p3_2,lmfd_pad,sessao,1,real,20,1,0.05
+p3_2,lmfd_pad,sessao,1,ataque,40,1,0.025
+p3_2,lmfd_pad,sessao,2,real,20,0,0.0
+p3_2,lmfd_pad,sessao,2,ataque,40,1,0.025
+p3_2,lmfd_pad,sessao,3,real,20,0,0.0
+p3_2,lmfd_pad,sessao,3,ataque,80,3,0.0375
+p3_2,flip_v,arquivo,real,real,60,0,0.0
+p3_2,flip_v,arquivo,impressora 1,ataque,20,0,0.0
+p3_2,flip_v,arquivo,impressora 2,ataque,60,6,0.1
+p3_2,flip_v,arquivo,tela 1,ataque,20,0,0.0
+p3_2,flip_v,arquivo,tela 2,ataque,60,0,0.0
+p3_2,flip_v,celular,2,real,60,0,0.0
+p3_2,flip_v,celular,2,ataque,160,6,0.0375
+p3_2,flip_v,sessao,1,real,20,0,0.0
+p3_2,flip_v,sessao,1,ataque,40,0,0.0
+p3_2,flip_v,sessao,2,real,20,0,0.0
+p3_2,flip_v,sessao,2,ataque,40,2,0.05
+p3_2,flip_v,sessao,3,real,20,0,0.0
+p3_2,flip_v,sessao,3,ataque,80,4,0.05
+p3_2,ssan_r,arquivo,real,real,60,3,0.05
+p3_2,ssan_r,arquivo,impressora 1,ataque,20,0,0.0
+p3_2,ssan_r,arquivo,impressora 2,ataque,60,14,0.23333333333333334
+p3_2,ssan_r,arquivo,tela 1,ataque,20,0,0.0
+p3_2,ssan_r,arquivo,tela 2,ataque,60,1,0.016666666666666666
+p3_2,ssan_r,celular,2,real,60,3,0.05
+p3_2,ssan_r,celular,2,ataque,160,15,0.09375
+p3_2,ssan_r,sessao,1,real,20,2,0.1
+p3_2,ssan_r,sessao,1,ataque,40,3,0.075
+p3_2,ssan_r,sessao,2,real,20,1,0.05
+p3_2,ssan_r,sessao,2,ataque,40,2,0.05
+p3_2,ssan_r,sessao,3,real,20,0,0.0
+p3_2,ssan_r,sessao,3,ataque,80,10,0.125

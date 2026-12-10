@@ -38,4 +38,4 @@ Teste rápido antes: `--max-lotes 30 --epocas 1`. Os pesos do ResNet-18 (ImageNe
 
 ## Memória e tempo
 
-Não medidos ainda. É o mais leve dos três (ResNet-18); lote 16 deve caber em 3–4 GB.
+Medido na RTX 3050 (6 GB) com os padrões do script: 1,0 GB de placa, 114 quadros/s no treino, cerca de 2,8 min por época. Cada treino levou de 0,4 a 0,8 h. Na inferência faz 368 quadros/s (8,1 milhões de parâmetros).

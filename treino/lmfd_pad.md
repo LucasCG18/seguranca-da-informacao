@@ -32,4 +32,8 @@ Teste rápido antes: acrescentar `--max-lotes 30 --epocas 1`. Saída em `resulta
 
 ## Memória e tempo
 
-Não medidos ainda. Chute: lote 16 pede uns 5–6 GB de placa; se faltar, `--lote 8`. O teste rápido mostra quadros/s e memória.
+Medido na RTX 3050 (6 GB) com lote 16: 3,1 GB de placa, 45 quadros/s no treino, cerca de 7 min por época no P1. O treino levou 1,0 h no P1, 2,0 h no P2 e 2,5 a 3,0 h por dobra do P3. Na inferência faz 113 quadros/s (102,2 milhões de parâmetros).
+
+## Comportamento observado no treino
+
+A perda salta na época 5 nos dois protocolos (0,76 no P1 e 1,10 no P2). É quando o peso da perda do mapa passa de 1 para 100 (`peso_mapa = 100 if epoca >= 5`, como no oficial). Depois disso o EER no Dev oscila. No P1 a melhor época foi a 1, antes da mudança, e o treino parou na época 7 pela paciência. Vale testar uma taxa menor que 0,001 ou mais paciência. Detalhes em [analise/README.md](../analise/README.md#3-o-salto-na-perda-do-lmfd-pad-é-causado-pela-mudança-de-peso-da-perda-do-mapa).

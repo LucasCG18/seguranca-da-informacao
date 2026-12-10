@@ -33,5 +33,6 @@ O oficial treina misturando várias bases e testa numa base não vista, por 4000
 
 ## Memória e tempo
 
-Não medidos ainda. É o mais pesado dos três: 86 milhões de parâmetros ajustados. Com lote 8 e precisão mista, chute de 4–6 GB de placa;
-se faltar, `--lote 4`. O teste rápido mostra os valores reais. Se a placa tiver só 4 GB e não couber nem com lote 2, é um limite do método na nossa máquina e vale registrar no relatório.
+Medido na RTX 3050 (6 GB) com os padrões do script: 1,8 GB de placa, 48 quadros/s no treino, cerca de 6,7 min por época. Cada treino levou de 0,5 a 0,7 h. Na inferência faz 182 quadros/s (86,6 milhões de parâmetros).
+
+O EER no Dev é 0% já na época 1 em todos os protocolos, então a época 1 é sempre a escolhida (ver [analise/README.md](../analise/README.md)).

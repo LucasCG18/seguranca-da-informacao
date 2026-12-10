@@ -16,6 +16,17 @@ python treino/fusao.py --protocolo 1 --listas oulu/Protocols/Protocol_1 --dados 
 python treino/fusao.py --protocolo 2 --listas oulu/Protocols/Protocol_2 --dados saidas
 ```
 
+**Protocolo 3 (parcial, 6 dobras):** primeiro `python pipeline/preparar_p3.py --listas oulu/Protocols/Protocol_3`,
+depois, para cada dobra k de 1 a 6 (com os três métodos já treinados em `resultados\<método>_p3_<k>\`):
+
+```
+python treino/fusao.py --protocolo 3 --dobra k --listas saidas/protocolo_3_k/listas --dados saidas
+python treino/resumo_p3.py
+```
+
+O `resumo_p3.py` junta as dobras em média ± desvio padrão (`resultados\resumo_p3.txt`).
+O script `noturno\rodar_treinos.ps1 -Fusao` faz tudo isso sozinho, dobra por dobra.
+
 Se faltar memória: `--lote 8`. Se o Windows reclamar dos processos de leitura: `--workers 0`.
 
 Sem os pesos ou os quadros, `--so-notas` faz só a primeira parte, sem placa de vídeo.

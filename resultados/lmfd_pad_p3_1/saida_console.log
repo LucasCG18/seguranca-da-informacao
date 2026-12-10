@@ -1,0 +1,42 @@
+﻿
+===== tentativa 1  2026-12-10T05:35:36.0032515-03:00  args: treino/lmfd_pad.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --saida resultados\lmfd_pad_p3_1 =====
+Loaded state_dict: 264/318 matched
+Loaded state_dict: 265/318 matched
+época 1: perda 0.0199, EER no Dev 3.64%, melhor 3.64% (época 1), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 2: perda 0.0026, EER no Dev 2.24%, melhor 2.24% (época 2), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 3: perda 0.0017, EER no Dev 1.33%, melhor 1.33% (época 3), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 4: perda 0.0015, EER no Dev 1.76%, melhor 1.33% (época 3), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 5: perda 0.8874, EER no Dev 1.27%, melhor 1.27% (época 5), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 6: perda 0.1952, EER no Dev 2.24%, melhor 1.27% (época 5), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 7: perda 0.0539, EER no Dev 1.33%, melhor 1.27% (época 5), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 8: perda 0.0587, EER no Dev 1.76%, melhor 1.27% (época 5), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 9: perda 0.0355, EER no Dev 1.33%, melhor 1.27% (época 5), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 10: perda 0.0124, EER no Dev 0.91%, melhor 0.91% (época 10), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 11: perda 0.0018, EER no Dev 0.49%, melhor 0.49% (época 11), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 12: perda 0.0014, EER no Dev 0.91%, melhor 0.49% (época 11), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 13: perda 0.0001, EER no Dev 0.78%, melhor 0.49% (época 11), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 14: perda 0.0001, EER no Dev 0.84%, melhor 0.49% (época 11), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 15: perda 0.0002, EER no Dev 0.42%, melhor 0.42% (época 15), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 16: perda 0.0001, EER no Dev 0.91%, melhor 0.42% (época 15), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 17: perda 0.0010, EER no Dev 0.42%, melhor 0.42% (época 15), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 18: perda 0.0002, EER no Dev 0.84%, melhor 0.42% (época 15), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 19: perda 0.0002, EER no Dev 0.91%, melhor 0.42% (época 15), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 20: perda 0.0001, EER no Dev 0.49%, melhor 0.42% (época 15), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+época 21: perda 0.0002, EER no Dev 0.78%, melhor 0.42% (época 15), 7.0 min, 45 quadros/s, memória máx. da placa 3.1 GB
+Parada antecipada: sem melhora no Dev.
+
+Melhor época: 15
+Dev:  EER = 0.42%, limiar = 0.777271
+Test: APCER = 0.00%  BPCER = 38.33%  ACER = 19.17%
+  APCER impressao: 0.00% de 80 vídeos
+  APCER replay: 0.00% de 80 vídeos
+Taxa de erro por grupo no Test:
+  real            38.33% de 60
+  impressora 1     0.00% de 20
+  impressora 2     0.00% de 60
+  tela 1           0.00% de 20
+  tela 2           0.00% de 60
+  celular 1       10.45% de 220
+  sessao 1        11.67% de 60
+  sessao 2        20.00% de 60
+  sessao 3         4.00% de 100

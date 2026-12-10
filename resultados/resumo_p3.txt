@@ -1,0 +1,44 @@
+Protocolo 3 PARCIAL (só vídeos com quadros; ver saidas/protocolo_3_<k>/cobertura.json)
+média ± desvio padrão (n-1) entre as dobras; cada dobra testa um celular nunca visto no treino
+
+combinação                                   dobras               APCER               BPCER                ACER
+lmfd_pad                                          2       3.12% ± 4.42%     20.00% ± 25.93%     11.56% ± 10.75%
+flip_v                                            2       3.75% ± 5.30%       5.83% ± 8.25%       4.79% ± 1.47%
+ssan_r                                            2      8.75% ± 12.37%     17.50% ± 17.68%      13.12% ± 2.65%
+fusao: media_simples                              2       4.38% ± 6.19%     10.00% ± 14.14%       7.19% ± 3.98%
+fusao: media_ponderada                            2       3.75% ± 5.30%       5.83% ± 8.25%       4.79% ± 1.47%
+fusao: voto_2_de_3                                2       3.75% ± 5.30%     13.33% ± 16.50%       8.54% ± 5.60%
+fusao: unanimidade                                2       1.25% ± 1.77%     26.67% ± 30.64%     13.96% ± 14.44%
+fusao: cascata_voto                               2       3.75% ± 5.30%      7.50% ± 10.61%       5.62% ± 2.65%
+fusao: cascata_outros_dois_aprovam                2       3.12% ± 4.42%      9.17% ± 12.96%       6.15% ± 4.27%
+fusao: cascata_rejeita                            2       1.25% ± 1.77%     10.83% ± 15.32%       6.04% ± 6.78%
+fusao: cascata_vale_lmfd_pad                      2       3.12% ± 4.42%      9.17% ± 12.96%       6.15% ± 4.27%
+fusao: cascata_vale_ssan_r                        2       3.75% ± 5.30%      7.50% ± 10.61%       5.62% ± 2.65%
+fusao: atributos_lmfd_pad+flip_v+ssan_r           2       6.25% ± 8.84%       5.83% ± 8.25%       6.04% ± 0.29%
+fusao: atributos_lmfd_pad+flip_v                  2       3.75% ± 5.30%     17.50% ± 24.75%      10.62% ± 9.72%
+fusao: atributos_lmfd_pad+ssan_r                  2       4.38% ± 6.19%     18.33% ± 21.21%      11.35% ± 7.51%
+fusao: atributos_flip_v+ssan_r                    2       5.00% ± 7.07%       1.67% ± 2.36%       3.33% ± 2.36%
+fusao: atributos_lmfd_pad                         2       5.00% ± 7.07%     24.17% ± 31.82%     14.58% ± 12.37%
+fusao: atributos_flip_v                           2       3.75% ± 5.30%       5.00% ± 7.07%       4.38% ± 0.88%
+fusao: atributos_ssan_r                           2      9.38% ± 13.26%     16.67% ± 18.86%      13.02% ± 2.80%
+
+ACER por dobra (celular do Test = número da dobra):
+lmfd_pad                                    1: 19.17%  2: 3.96%
+flip_v                                      1: 5.83%  2: 3.75%
+ssan_r                                      1: 15.00%  2: 11.25%
+fusao: media_simples                        1: 10.00%  2: 4.38%
+fusao: media_ponderada                      1: 5.83%  2: 3.75%
+fusao: voto_2_de_3                          1: 12.50%  2: 4.58%
+fusao: unanimidade                          1: 24.17%  2: 3.75%
+fusao: cascata_voto                         1: 7.50%  2: 3.75%
+fusao: cascata_outros_dois_aprovam          1: 9.17%  2: 3.12%
+fusao: cascata_rejeita                      1: 10.83%  2: 1.25%
+fusao: cascata_vale_lmfd_pad                1: 9.17%  2: 3.12%
+fusao: cascata_vale_ssan_r                  1: 7.50%  2: 3.75%
+fusao: atributos_lmfd_pad+flip_v+ssan_r     1: 5.83%  2: 6.25%
+fusao: atributos_lmfd_pad+flip_v            1: 17.50%  2: 3.75%
+fusao: atributos_lmfd_pad+ssan_r            1: 16.67%  2: 6.04%
+fusao: atributos_flip_v+ssan_r              1: 1.67%  2: 5.00%
+fusao: atributos_lmfd_pad                   1: 23.33%  2: 5.83%
+fusao: atributos_flip_v                     1: 5.00%  2: 3.75%
+fusao: atributos_ssan_r                     1: 15.00%  2: 11.04%

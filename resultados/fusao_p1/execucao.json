@@ -1,0 +1,12 @@
+﻿{
+    "etapa":  "fusao",
+    "protocolo":  "1",
+    "status":  "ok",
+    "inicio":  "2026-12-10T04:42:02.2477770-03:00",
+    "fim":  "2026-12-10T04:48:19.2380488-03:00",
+    "duracao_horas":  0.105,
+    "codigos_saida":  [
+                          0
+                      ],
+    "comando":  "python treino/fusao.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1 --resultados resultados --saida resultados\\fusao_p1"
+}

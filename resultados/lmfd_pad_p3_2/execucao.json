@@ -1,0 +1,14 @@
+﻿{
+    "etapa":  "treino",
+    "metodo":  "lmfd_pad",
+    "protocolo":  "3_2",
+    "status":  "ok",
+    "inicio":  "2026-12-10T10:05:52.5714003-03:00",
+    "fim":  "2026-12-10T12:33:50.4287037-03:00",
+    "duracao_horas":  2.466,
+    "tentativas":  1,
+    "codigos_saida":  [
+                          0
+                      ],
+    "comando":  "python treino/lmfd_pad.py --dados saidas --protocolo 3 --dobra 2 --listas saidas/protocolo_3_2/listas --saida resultados\\lmfd_pad_p3_2"
+}

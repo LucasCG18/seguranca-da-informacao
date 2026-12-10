@@ -1,0 +1,45 @@
+﻿[2026-12-10 04:40:40] Inicio: metodos=flip_v,lmfd_pad,ssan_r protocolos=1,2,3_1,3_2,3_3,3_4,3_5,3_6 fusao=True ensaio=False
+[2026-12-10 04:41:55] Teste automatico da fusao: passou
+[2026-12-10 04:41:55] flip_v P1 ja tem resultado.json; pulando para nao sobrescrever.
+[2026-12-10 04:41:55] lmfd_pad P1 ja tem resultado.json; pulando para nao sobrescrever.
+[2026-12-10 04:41:55] ssan_r P1 ja tem resultado.json; pulando para nao sobrescrever.
+[2026-12-10 04:42:02] fusao P1 tentativa 1 : python treino/fusao.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1 --resultados resultados --saida resultados\fusao_p1
+[2026-12-10 04:48:19] fusao P1 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 04:48:19] fusao P1: ok em 0.105 h
+[2026-12-10 04:48:19] flip_v P2 ja tem resultado.json; pulando para nao sobrescrever.
+[2026-12-10 04:48:19] lmfd_pad P2 ja tem resultado.json; pulando para nao sobrescrever.
+[2026-12-10 04:48:19] ssan_r P2 ja tem resultado.json; pulando para nao sobrescrever.
+[2026-12-10 04:48:25] fusao P2 tentativa 1 : python treino/fusao.py --dados saidas --protocolo 2 --listas oulu/Protocols/Protocol_2 --resultados resultados --saida resultados\fusao_p2
+[2026-12-10 04:55:54] fusao P2 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 04:55:54] fusao P2: ok em 0.125 h
+[2026-12-10 04:56:02] flip_v P3_1 tentativa 1 : python treino/flip_v.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --saida resultados\flip_v_p3_1
+[2026-12-10 05:35:27] flip_v P3_1 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 05:35:27] flip_v P3_1: ok em 0.657 h
+[2026-12-10 05:35:35] lmfd_pad P3_1 tentativa 1 : python treino/lmfd_pad.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --saida resultados\lmfd_pad_p3_1
+[2026-12-10 08:35:19] lmfd_pad P3_1 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 08:35:19] lmfd_pad P3_1: ok em 2.995 h
+[2026-12-10 08:35:27] ssan_r P3_1 tentativa 1 : python treino/ssan_r.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --saida resultados\ssan_r_p3_1
+[2026-12-10 09:20:50] ssan_r P3_1 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 09:20:50] ssan_r P3_1: ok em 0.757 h
+[2026-12-10 09:20:57] fusao P3_1 tentativa 1 : python treino/fusao.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --resultados resultados --saida resultados\fusao_p3_1
+[2026-12-10 09:26:34] fusao P3_1 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 09:26:34] fusao P3_1: ok em 0.094 h
+[2026-12-10 09:26:41] flip_v P3_2 tentativa 1 : python treino/flip_v.py --dados saidas --protocolo 3 --dobra 2 --listas saidas/protocolo_3_2/listas --saida resultados\flip_v_p3_2
+[2026-12-10 10:05:45] flip_v P3_2 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 10:05:45] flip_v P3_2: ok em 0.651 h
+[2026-12-10 10:05:52] lmfd_pad P3_2 tentativa 1 : python treino/lmfd_pad.py --dados saidas --protocolo 3 --dobra 2 --listas saidas/protocolo_3_2/listas --saida resultados\lmfd_pad_p3_2
+[2026-12-10 12:33:50] lmfd_pad P3_2 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 12:33:50] lmfd_pad P3_2: ok em 2.466 h
+[2026-12-10 12:33:58] ssan_r P3_2 tentativa 1 : python treino/ssan_r.py --dados saidas --protocolo 3 --dobra 2 --listas saidas/protocolo_3_2/listas --saida resultados\ssan_r_p3_2
+[2026-12-10 12:57:07] ssan_r P3_2 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 12:57:08] ssan_r P3_2: ok em 0.386 h
+[2026-12-10 12:57:15] fusao P3_2 tentativa 1 : python treino/fusao.py --dados saidas --protocolo 3 --dobra 2 --listas saidas/protocolo_3_2/listas --resultados resultados --saida resultados\fusao_p3_2
+[2026-12-10 13:02:59] fusao P3_2 tentativa 1 terminou com codigo 0 (resultado: True)
+[2026-12-10 13:02:59] fusao P3_2: ok em 0.096 h
+[2026-12-10 13:03:07] flip_v P3_3 tentativa 1 : python treino/flip_v.py --dados saidas --protocolo 3 --dobra 3 --listas saidas/protocolo_3_3/listas --saida resultados\flip_v_p3_3
+[2026-12-10 13:03:23] Parada manual pedida pelo usuario: so as dobras 1 e 2 do protocolo 3 (sem tempo para as 6). Encerrando a fila.
+[2026-12-10 13:03:24] Tarefa agendada removida.
+[2026-12-10 13:03:26] Encerrado PID 14480: "C:\projeto\seguranca-da-informacao\.venv\Scripts\python.exe"  -X utf8 treino/flip_v.py --dados saidas --protocolo 3 --dobra 3 --listas saidas/protocolo_3_3/listas --saida resultados\flip_v_p3_3 
+[2026-12-10 13:03:31] Removida pasta incompleta flip_v_p3_3
+[2026-12-10 13:03:31] Resumo do protocolo 3 com as dobras prontas: resultados\resumo_p3.txt
+[2026-12-10 13:03:47] Correcao: a primeira tentativa de apagar flip_v_p3_3 falhou (arquivo em uso); pasta apagada depois, sem resultado.json.

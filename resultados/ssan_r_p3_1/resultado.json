@@ -1,0 +1,26 @@
+{
+  "APCER": 0.0,
+  "BPCER": 0.3,
+  "ACER": 0.15,
+  "EER_dev": 0.004222222222222223,
+  "limiar": 0.6100751306861639,
+  "melhor_epoca": 8,
+  "parametros": {
+    "dados": "saidas",
+    "protocolo": "3",
+    "dobra": "1",
+    "listas": "saidas/protocolo_3_1/listas",
+    "saida": "resultados\\ssan_r_p3_1",
+    "epocas": "30",
+    "lote": "16",
+    "lr": "0.0001",
+    "paciencia": "6",
+    "workers": "4",
+    "semente": "0",
+    "retomar": "False",
+    "sem_pretreino": "False",
+    "max_lotes": "0",
+    "ssan_repo": "C:\\projeto\\seguranca-da-informacao\\externos\\SSAN",
+    "passo_lr": "10"
+  }
+}

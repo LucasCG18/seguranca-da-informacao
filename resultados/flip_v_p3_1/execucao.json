@@ -1,0 +1,14 @@
+﻿{
+    "etapa":  "treino",
+    "metodo":  "flip_v",
+    "protocolo":  "3_1",
+    "status":  "ok",
+    "inicio":  "2026-12-10T04:56:02.7224881-03:00",
+    "fim":  "2026-12-10T05:35:27.8301574-03:00",
+    "duracao_horas":  0.657,
+    "tentativas":  1,
+    "codigos_saida":  [
+                          0
+                      ],
+    "comando":  "python treino/flip_v.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --saida resultados\\flip_v_p3_1"
+}

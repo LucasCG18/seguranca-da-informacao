@@ -1,0 +1,14 @@
+﻿{
+    "etapa":  "treino",
+    "metodo":  "ssan_r",
+    "protocolo":  "3_1",
+    "status":  "ok",
+    "inicio":  "2026-12-10T08:35:27.0942544-03:00",
+    "fim":  "2026-12-10T09:20:50.8321762-03:00",
+    "duracao_horas":  0.757,
+    "tentativas":  1,
+    "codigos_saida":  [
+                          0
+                      ],
+    "comando":  "python treino/ssan_r.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --saida resultados\\ssan_r_p3_1"
+}

@@ -155,9 +155,12 @@ def criar_parser(metodo, descricao):
     p = argparse.ArgumentParser(description=descricao, formatter_class=argparse.RawDescriptionHelpFormatter)
     d = metodo.padroes
     p.add_argument("--dados", required=True, help="pasta 'saidas' gerada pelo pipeline (com protocolo_N/ e quadros/)")
-    p.add_argument("--protocolo", type=int, choices=(1, 2), required=True)
-    p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo (oulu/Protocols/Protocol_N)")
-    p.add_argument("--saida", help=f"pasta dos resultados (padrão: resultados/{metodo.nome}_p<protocolo>)")
+    p.add_argument("--protocolo", type=int, choices=(1, 2, 3), required=True)
+    p.add_argument("--dobra", type=int, choices=range(1, 7),
+                   help="só no protocolo 3: celular deixado de fora (dados em protocolo_3_<dobra>/)")
+    p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo (oulu/Protocols/Protocol_N; "
+                                                     "no protocolo 3, saidas/protocolo_3_<dobra>/listas)")
+    p.add_argument("--saida", help=f"pasta dos resultados (padrão: resultados/{metodo.nome}_p<protocolo>[_<dobra>])")
     p.add_argument("--epocas", type=int, default=d["epocas"])
     p.add_argument("--lote", type=int, default=d["lote"], help="quadros por lote; diminua se faltar memória na placa")
     p.add_argument("--lr", type=float, default=d["lr"])
@@ -171,8 +174,20 @@ def criar_parser(metodo, descricao):
     return p
 
 
+def nome_do_protocolo(args):
+    """'1', '2' ou '3_<dobra>': usado nos nomes das pastas de dados e de resultados."""
+    if args.protocolo == 3:
+        if not args.dobra:
+            sys.exit("No protocolo 3, informe --dobra (1 a 6).")
+        return f"3_{args.dobra}"
+    if args.dobra:
+        sys.exit("--dobra só vale no protocolo 3.")
+    return str(args.protocolo)
+
+
 def executar(metodo, args):
-    args.saida = args.saida or f"resultados/{metodo.nome}_p{args.protocolo}"
+    rotulo = nome_do_protocolo(args)
+    args.saida = args.saida or f"resultados/{metodo.nome}_p{rotulo}"
     random.seed(args.semente)
     np.random.seed(args.semente)
     torch.manual_seed(args.semente)
@@ -182,7 +197,7 @@ def executar(metodo, args):
     usar_amp = metodo.amp and dispositivo.type == "cuda"
     saida = Path(args.saida)
     saida.mkdir(parents=True, exist_ok=True)
-    pasta = Path(args.dados) / f"protocolo_{args.protocolo}"
+    pasta = Path(args.dados) / f"protocolo_{rotulo}"
     treino, dev, teste = (ler_csv(pasta / f"{c}.csv", args.dados) for c in ("train", "dev", "test"))
     videos_dev = oulu.ler_lista(Path(args.listas) / "Dev.txt")
     videos_teste = oulu.ler_lista(Path(args.listas) / "Test.txt")

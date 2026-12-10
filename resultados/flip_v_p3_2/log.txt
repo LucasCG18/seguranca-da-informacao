@@ -1,0 +1,5 @@
+época 1: perda 0.0326, EER no Dev 0.00%, melhor 0.00% (época 1), 6.6 min, 48 quadros/s, memória máx. da placa 1.8 GB
+época 2: perda 0.0001, EER no Dev 0.00%, melhor 0.00% (época 1), 6.6 min, 48 quadros/s, memória máx. da placa 1.8 GB
+época 3: perda 0.0000, EER no Dev 0.00%, melhor 0.00% (época 1), 6.6 min, 48 quadros/s, memória máx. da placa 1.8 GB
+época 4: perda 0.0000, EER no Dev 0.00%, melhor 0.00% (época 1), 6.6 min, 48 quadros/s, memória máx. da placa 1.8 GB
+época 5: perda 0.0000, EER no Dev 0.00%, melhor 0.00% (época 1), 6.6 min, 48 quadros/s, memória máx. da placa 1.8 GB

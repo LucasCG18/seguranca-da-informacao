@@ -1,0 +1,25 @@
+{
+  "APCER": 0.0,
+  "BPCER": 0.38333333333333336,
+  "ACER": 0.19166666666666668,
+  "EER_dev": 0.004222222222222223,
+  "limiar": 0.7772708415985108,
+  "melhor_epoca": 15,
+  "parametros": {
+    "dados": "saidas",
+    "protocolo": "3",
+    "dobra": "1",
+    "listas": "saidas/protocolo_3_1/listas",
+    "saida": "resultados\\lmfd_pad_p3_1",
+    "epocas": "30",
+    "lote": "16",
+    "lr": "0.001",
+    "paciencia": "6",
+    "workers": "4",
+    "semente": "0",
+    "retomar": "False",
+    "sem_pretreino": "False",
+    "max_lotes": "0",
+    "lmfd_repo": "C:\\projeto\\seguranca-da-informacao\\externos\\LMFD-PAD"
+  }
+}

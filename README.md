@@ -195,6 +195,8 @@ Perguntas a responder:
 
 Por falta de tempo, não entram nesta entrega os **Protocolos III e IV** da OULU-NPU, que testam os métodos em um celular não visto no treino.
 
+Um teste exploratório do Protocolo III, com 2 das 6 dobras e só os vídeos que tinham quadros extraídos, está registrado em [PROTOCOLO_3.md](PROTOCOLO_3.md). Ele dá uma indicação, mas não substitui o protocolo completo.
+
 ## Uso dos dados
 
 - Já temos a base. O uso segue o [termo de uso (EULA)](https://sites.google.com/site/oulunpudatabase) assinado para obtê-la.

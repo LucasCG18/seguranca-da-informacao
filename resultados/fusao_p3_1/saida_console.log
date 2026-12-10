@@ -1,0 +1,49 @@
+﻿
+===== tentativa 1  2026-12-10T09:20:57.4472776-03:00  args: treino/fusao.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --resultados resultados --saida resultados\fusao_p3_1 =====
+  lmfd_pad: dev pronto (9750 quadros)
+  lmfd_pad: test pronto (2200 quadros)
+  lmfd_pad dev: maior diferença para as notas do treino = 0.00000
+  lmfd_pad test: maior diferença para as notas do treino = 0.00000
+  flip_v: dev pronto (9750 quadros)
+  flip_v: test pronto (2200 quadros)
+  flip_v dev: maior diferença para as notas do treino = 0.00161
+  flip_v test: maior diferença para as notas do treino = 0.00091
+Domínios (sessões) no treino: [1, 2, 3]
+  ssan_r: dev pronto (9750 quadros)
+  ssan_r: test pronto (2200 quadros)
+  ssan_r dev: maior diferença para as notas do treino = 0.00000
+  ssan_r test: maior diferença para as notas do treino = 0.00000
+  atributos_lmfd_pad+flip_v+ssan_r pronto
+  atributos_lmfd_pad+flip_v pronto
+  atributos_lmfd_pad+ssan_r pronto
+  atributos_flip_v+ssan_r pronto
+  atributos_lmfd_pad pronto
+  atributos_flip_v pronto
+  atributos_ssan_r pronto
+
+Protocolo 3, dobra 1 (parcial)
+combinação                                 APCER   BPCER    ACER  reais barrados  ataques aceitos
+lmfd_pad                                   0.00%  38.33%  19.17%              23                0
+flip_v                                     0.00%  11.67%   5.83%               7                0
+ssan_r                                     0.00%  30.00%  15.00%              18                0
+media_simples                              0.00%  20.00%  10.00%              12                0
+media_ponderada                            0.00%  11.67%   5.83%               7                0
+voto_2_de_3                                0.00%  25.00%  12.50%              15                0
+unanimidade                                0.00%  48.33%  24.17%              29                0
+cascata_voto                               0.00%  15.00%   7.50%               9                0
+cascata_outros_dois_aprovam                0.00%  18.33%   9.17%              11                0
+cascata_rejeita                            0.00%  21.67%  10.83%              13                0
+cascata_vale_lmfd_pad                      0.00%  18.33%   9.17%              11                0
+cascata_vale_ssan_r                        0.00%  15.00%   7.50%               9                0
+atributos_lmfd_pad+flip_v+ssan_r           0.00%  11.67%   5.83%               7                0
+atributos_lmfd_pad+flip_v                  0.00%  35.00%  17.50%              21                0
+atributos_lmfd_pad+ssan_r                  0.00%  33.33%  16.67%              20                0
+atributos_flip_v+ssan_r                    0.00%   3.33%   1.67%               2                0
+atributos_lmfd_pad                         0.00%  46.67%  23.33%              28                0
+atributos_flip_v                           0.00%  10.00%   5.00%               6                0
+atributos_ssan_r                           0.00%  30.00%  15.00%              18                0
+lmfd_pad: 102.2 milhões de parâmetros, 109 quadros/s na extração
+flip_v: 86.6 milhões de parâmetros, 180 quadros/s na extração
+ssan_r: 8.1 milhões de parâmetros, 336 quadros/s na extração
+
+Salvo em resultados\fusao_p3_1

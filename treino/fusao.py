@@ -230,12 +230,13 @@ def extrair(nome, args, conjuntos, itens_treino, dispositivo):
     from torch.utils.data import DataLoader
     import comum
 
-    pesos = Path(args.resultados) / f"{nome}_p{args.protocolo}" / "melhor.pth"
+    pesos = Path(args.resultados) / f"{nome}_p{args.rotulo}" / "melhor.pth"
     if not pesos.exists():
         sys.exit(f"Não achei {pesos}. Sem os pesos, rode com --so-notas.")
     metodo = criar_metodo(nome)
     opcoes = comum.criar_parser(metodo, nome).parse_args(
-        ["--dados", args.dados, "--protocolo", str(args.protocolo), "--listas", args.listas, "--sem-pretreino"])
+        ["--dados", args.dados, "--protocolo", str(args.protocolo), "--listas", args.listas, "--sem-pretreino"]
+        + (["--dobra", str(args.dobra)] if args.dobra else []))
     metodo.preparar(opcoes, itens_treino)
     modelo = metodo.criar(opcoes, dispositivo, 1)  # sem baixar pré-treino: os pesos vêm do melhor.pth
     modelo.load_state_dict(torch.load(pesos, map_location="cpu"))
@@ -289,7 +290,7 @@ def fusao_de_atributos(args, videos_dev, videos_test, dev_notas, test_notas):
     dispositivo = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if dispositivo.type == "cpu":
         print("AVISO: sem placa de vídeo NVIDIA com CUDA; a extração na CPU será lenta.")
-    pasta = Path(args.dados) / f"protocolo_{args.protocolo}"
+    pasta = Path(args.dados) / f"protocolo_{args.rotulo}"
     treino, dev, test = (comum.ler_csv(pasta / f"{c}.csv", args.dados) for c in ("train", "dev", "test"))
     conjuntos = {"dev": dev, "test": test}
     nomes_dev, nomes_test = [v.nome for v in videos_dev], [v.nome for v in videos_test]
@@ -329,8 +330,9 @@ def tabela(resultados):
 
 def criar_parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--protocolo", type=int, choices=(1, 2), required=True)
-    p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo")
+    p.add_argument("--protocolo", type=int, choices=(1, 2, 3), required=True)
+    p.add_argument("--dobra", type=int, choices=range(1, 7), help="só no protocolo 3 (celular deixado de fora)")
+    p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo (no 3: saidas/protocolo_3_<dobra>/listas)")
     p.add_argument("--dados", help="pasta 'saidas' com os quadros (necessária sem --so-notas)")
     p.add_argument("--resultados", default="resultados", help="pasta com <método>_p<N>/")
     p.add_argument("--saida", help="padrão: <resultados>/fusao_p<N> (com --so-notas, fusao_notas_p<N>)")
@@ -347,13 +349,16 @@ def main():
     args = criar_parser().parse_args()
     if not args.so_notas and not args.dados:
         sys.exit("Informe --dados (pasta 'saidas') ou use --so-notas.")
+    if (args.protocolo == 3) != bool(args.dobra):
+        sys.exit("--dobra (1 a 6) é obrigatória no protocolo 3 e só vale nele.")
+    args.rotulo = f"3_{args.dobra}" if args.protocolo == 3 else str(args.protocolo)
     prefixo = "fusao_notas" if args.so_notas else "fusao"
-    saida = Path(args.saida or Path(args.resultados) / f"{prefixo}_p{args.protocolo}")
+    saida = Path(args.saida or Path(args.resultados) / f"{prefixo}_p{args.rotulo}")
 
     videos_dev = oulu.ler_lista(Path(args.listas) / "Dev.txt")
     videos_test = oulu.ler_lista(Path(args.listas) / "Test.txt")
-    dev = ler_notas(args.resultados, args.protocolo, "dev", videos_dev)
-    test = ler_notas(args.resultados, args.protocolo, "test", videos_test)
+    dev = ler_notas(args.resultados, args.rotulo, "dev", videos_dev)
+    test = ler_notas(args.resultados, args.rotulo, "test", videos_test)
 
     decisoes = fusoes_de_notas(dev, test)
     custo = {}
@@ -362,7 +367,8 @@ def main():
         decisoes.update(de_atributos)
 
     resultados = {nome: avaliar_decisoes(d) | extra for nome, (d, extra) in decisoes.items()}
-    texto = f"Protocolo {args.protocolo}\n{tabela(resultados)}"
+    titulo = f"3, dobra {args.dobra} (parcial)" if args.protocolo == 3 else args.rotulo
+    texto = f"Protocolo {titulo}\n{tabela(resultados)}"
     for m, c in custo.items():
         texto += (f"\n{m}: {c['parametros'] / 1e6:.1f} milhões de parâmetros, "
                   f"{c['quadros_por_segundo']:.0f} quadros/s na extração")
@@ -371,7 +377,7 @@ def main():
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "resultado.txt").write_text(texto + "\n", encoding="utf-8")
     (saida / "resultado.json").write_text(json.dumps(
-        {"protocolo": args.protocolo, "resultados": resultados, "custo": custo}, indent=2), encoding="utf-8")
+        {"protocolo": args.protocolo, "dobra": args.dobra, "resultados": resultados, "custo": custo}, indent=2), encoding="utf-8")
     with open(saida / "decisoes_test.csv", "w", newline="", encoding="utf-8") as arquivo:
         escritor = csv.writer(arquivo, lineterminator="\n")
         escritor.writerow(["video", "tipo"] + [f"errou_{n}" for n in decisoes])

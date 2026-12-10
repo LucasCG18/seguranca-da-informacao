@@ -1,0 +1,24 @@
+Protocolo 1
+combinação                                 APCER   BPCER    ACER  reais barrados  ataques aceitos
+lmfd_pad                                   1.25%  25.00%  13.12%              30                4
+flip_v                                     0.00%   0.00%   0.00%               0                0
+ssan_r                                    10.42%   5.00%   7.71%               6               43
+media_simples                              0.00%   4.17%   2.08%               5                0
+media_ponderada                            0.00%   0.00%   0.00%               0                0
+voto_2_de_3                                0.42%   4.17%   2.29%               5                2
+unanimidade                                0.00%  25.83%  12.92%              31                0
+cascata_voto                               0.00%   0.00%   0.00%               0                0
+cascata_outros_dois_aprovam                0.00%   0.00%   0.00%               0                0
+cascata_rejeita                            0.00%   0.00%   0.00%               0                0
+cascata_vale_lmfd_pad                      0.00%   0.00%   0.00%               0                0
+cascata_vale_ssan_r                        0.00%   0.00%   0.00%               0                0
+atributos_lmfd_pad+flip_v+ssan_r           0.00%   5.00%   2.50%               6                0
+atributos_lmfd_pad+flip_v                  0.00%   0.00%   0.00%               0                0
+atributos_lmfd_pad+ssan_r                 10.83%   5.83%   8.33%               7               43
+atributos_flip_v+ssan_r                    0.00%   5.00%   2.50%               6                0
+atributos_lmfd_pad                         1.25%  18.33%   9.79%              22                4
+atributos_flip_v                           0.00%   0.00%   0.00%               0                0
+atributos_ssan_r                          10.42%   6.67%   8.54%               8               44
+lmfd_pad: 102.2 milhões de parâmetros, 113 quadros/s na extração
+flip_v: 86.6 milhões de parâmetros, 182 quadros/s na extração
+ssan_r: 8.1 milhões de parâmetros, 368 quadros/s na extração

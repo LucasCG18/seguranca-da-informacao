@@ -1,0 +1,12 @@
+﻿{
+    "etapa":  "fusao",
+    "protocolo":  "3_1",
+    "status":  "ok",
+    "inicio":  "2026-12-10T09:20:57.4462431-03:00",
+    "fim":  "2026-12-10T09:26:34.3054423-03:00",
+    "duracao_horas":  0.094,
+    "codigos_saida":  [
+                          0
+                      ],
+    "comando":  "python treino/fusao.py --dados saidas --protocolo 3 --dobra 1 --listas saidas/protocolo_3_1/listas --resultados resultados --saida resultados\\fusao_p3_1"
+}

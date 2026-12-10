@@ -1,0 +1,224 @@
+﻿Data: 2026-12-10T09:20:50.8640571-03:00
+Commit: b3049b650318302cb52d4897d1931679c2c08368  (branch protocolo-3)
+Submodulos:
+ 4f95def259e135a0cbaff1d770f559ca739c4c9f externos/FLIP (heads/main)
+ 47d699ad7e3ba1b199e8bbaa1e60cb64930d8ea8 externos/LMFD-PAD (heads/main)
+ f4c2cbcd351a57766fc2ee7b83bde620c5cb00fc externos/SSAN (heads/main)
+Alteracoes locais em relacao ao commit:
+diff --git a/treino/comum.py b/treino/comum.py
+index 518b916..8581e68 100644
+--- a/treino/comum.py
++++ b/treino/comum.py
+@@ -155,9 +155,12 @@ def criar_parser(metodo, descricao):
+     p = argparse.ArgumentParser(description=descricao, formatter_class=argparse.RawDescriptionHelpFormatter)
+     d = metodo.padroes
+     p.add_argument("--dados", required=True, help="pasta 'saidas' gerada pelo pipeline (com protocolo_N/ e quadros/)")
+-    p.add_argument("--protocolo", type=int, choices=(1, 2), required=True)
+-    p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo (oulu/Protocols/Protocol_N)")
+-    p.add_argument("--saida", help=f"pasta dos resultados (padr├úo: resultados/{metodo.nome}_p<protocolo>)")
++    p.add_argument("--protocolo", type=int, choices=(1, 2, 3), required=True)
++    p.add_argument("--dobra", type=int, choices=range(1, 7),
++                   help="s├│ no protocolo 3: celular deixado de fora (dados em protocolo_3_<dobra>/)")
++    p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo (oulu/Protocols/Protocol_N; "
++                                                     "no protocolo 3, saidas/protocolo_3_<dobra>/listas)")
++    p.add_argument("--saida", help=f"pasta dos resultados (padr├úo: resultados/{metodo.nome}_p<protocolo>[_<dobra>])")
+     p.add_argument("--epocas", type=int, default=d["epocas"])
+     p.add_argument("--lote", type=int, default=d["lote"], help="quadros por lote; diminua se faltar mem├│ria na placa")
+     p.add_argument("--lr", type=float, default=d["lr"])
+@@ -171,8 +174,20 @@ def criar_parser(metodo, descricao):
+     return p
+ 
+ 
++def nome_do_protocolo(args):
++    """'1', '2' ou '3_<dobra>': usado nos nomes das pastas de dados e de resultados."""
++    if args.protocolo == 3:
++        if not args.dobra:
++            sys.exit("No protocolo 3, informe --dobra (1 a 6).")
++        return f"3_{args.dobra}"
++    if args.dobra:
++        sys.exit("--dobra s├│ vale no protocolo 3.")
++    return str(args.protocolo)
++
++
+ def executar(metodo, args):
+-    args.saida = args.saida or f"resultados/{metodo.nome}_p{args.protocolo}"
++    rotulo = nome_do_protocolo(args)
++    args.saida = args.saida or f"resultados/{metodo.nome}_p{rotulo}"
+     random.seed(args.semente)
+     np.random.seed(args.semente)
+     torch.manual_seed(args.semente)
+@@ -182,7 +197,7 @@ def executar(metodo, args):
+     usar_amp = metodo.amp and dispositivo.type == "cuda"
+     saida = Path(args.saida)
+     saida.mkdir(parents=True, exist_ok=True)
+-    pasta = Path(args.dados) / f"protocolo_{args.protocolo}"
++    pasta = Path(args.dados) / f"protocolo_{rotulo}"
+     treino, dev, teste = (ler_csv(pasta / f"{c}.csv", args.dados) for c in ("train", "dev", "test"))
+     videos_dev = oulu.ler_lista(Path(args.listas) / "Dev.txt")
+     videos_teste = oulu.ler_lista(Path(args.listas) / "Test.txt")
+diff --git a/treino/fusao.md b/treino/fusao.md
+index cf41335..9eaf6d0 100644
+--- a/treino/fusao.md
++++ b/treino/fusao.md
+@@ -16,6 +16,17 @@ python treino/fusao.py --protocolo 1 --listas oulu/Protocols/Protocol_1 --dados
+ python treino/fusao.py --protocolo 2 --listas oulu/Protocols/Protocol_2 --dados saidas
+ ```
+ 
++**Protocolo 3 (parcial, 6 dobras):** primeiro `python pipeline/preparar_p3.py --listas oulu/Protocols/Protocol_3`,
++depois, para cada dobra k de 1 a 6 (com os tr├¬s m├®todos j├í treinados em `resultados\<m├®todo>_p3_<k>\`):
++
++```
++python treino/fusao.py --protocolo 3 --dobra k --listas saidas/protocolo_3_k/listas --dados saidas
++python treino/resumo_p3.py
++```
++
++O `resumo_p3.py` junta as dobras em m├®dia ┬▒ desvio padr├úo (`resultados\resumo_p3.txt`).
++O script `noturno\rodar_treinos.ps1 -Fusao` faz tudo isso sozinho, dobra por dobra.
++
+ Se faltar mem├│ria: `--lote 8`. Se o Windows reclamar dos processos de leitura: `--workers 0`.
+ 
+ Sem os pesos ou os quadros, `--so-notas` faz s├│ a primeira parte, sem placa de v├¡deo.
+diff --git a/treino/fusao.py b/treino/fusao.py
+index 7ee8043..44dc919 100644
+--- a/treino/fusao.py
++++ b/treino/fusao.py
+@@ -230,12 +230,13 @@ def extrair(nome, args, conjuntos, itens_treino, dispositivo):
+     from torch.utils.data import DataLoader
+     import comum
+ 
+-    pesos = Path(args.resultados) / f"{nome}_p{args.protocolo}" / "melhor.pth"
++    pesos = Path(args.resultados) / f"{nome}_p{args.rotulo}" / "melhor.pth"
+     if not pesos.exists():
+         sys.exit(f"N├úo achei {pesos}. Sem os pesos, rode com --so-notas.")
+     metodo = criar_metodo(nome)
+     opcoes = comum.criar_parser(metodo, nome).parse_args(
+-        ["--dados", args.dados, "--protocolo", str(args.protocolo), "--listas", args.listas, "--sem-pretreino"])
++        ["--dados", args.dados, "--protocolo", str(args.protocolo), "--listas", args.listas, "--sem-pretreino"]
++        + (["--dobra", str(args.dobra)] if args.dobra else []))
+     metodo.preparar(opcoes, itens_treino)
+     modelo = metodo.criar(opcoes, dispositivo, 1)  # sem baixar pr├®-treino: os pesos v├¬m do melhor.pth
+     modelo.load_state_dict(torch.load(pesos, map_location="cpu"))
+@@ -289,7 +290,7 @@ def fusao_de_atributos(args, videos_dev, videos_test, dev_notas, test_notas):
+     dispositivo = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+     if dispositivo.type == "cpu":
+         print("AVISO: sem placa de v├¡deo NVIDIA com CUDA; a extra├º├úo na CPU ser├í lenta.")
+-    pasta = Path(args.dados) / f"protocolo_{args.protocolo}"
++    pasta = Path(args.dados) / f"protocolo_{args.rotulo}"
+     treino, dev, test = (comum.ler_csv(pasta / f"{c}.csv", args.dados) for c in ("train", "dev", "test"))
+     conjuntos = {"dev": dev, "test": test}
+     nomes_dev, nomes_test = [v.nome for v in videos_dev], [v.nome for v in videos_test]
+@@ -329,8 +330,9 @@ def tabela(resultados):
+ 
+ def criar_parser():
+     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    p.add_argument("--protocolo", type=int, choices=(1, 2), required=True)
+-    p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo")
++    p.add_argument("--protocolo", type=int, choices=(1, 2, 3), required=True)
++    p.add_argument("--dobra", type=int, choices=range(1, 7), help="s├│ no protocolo 3 (celular deixado de fora)")
++    p.add_argument("--listas", required=True, help="pasta com Dev.txt e Test.txt do protocolo (no 3: saidas/protocolo_3_<dobra>/listas)")
+     p.add_argument("--dados", help="pasta 'saidas' com os quadros (necess├íria sem --so-notas)")
+     p.add_argument("--resultados", default="resultados", help="pasta com <m├®todo>_p<N>/")
+     p.add_argument("--saida", help="padr├úo: <resultados>/fusao_p<N> (com --so-notas, fusao_notas_p<N>)")
+@@ -347,13 +349,16 @@ def main():
+     args = criar_parser().parse_args()
+     if not args.so_notas and not args.dados:
+         sys.exit("Informe --dados (pasta 'saidas') ou use --so-notas.")
++    if (args.protocolo == 3) != bool(args.dobra):
++        sys.exit("--dobra (1 a 6) ├® obrigat├│ria no protocolo 3 e s├│ vale nele.")
++    args.rotulo = f"3_{args.dobra}" if args.protocolo == 3 else str(args.protocolo)
+     prefixo = "fusao_notas" if args.so_notas else "fusao"
+-    saida = Path(args.saida or Path(args.resultados) / f"{prefixo}_p{args.protocolo}")
++    saida = Path(args.saida or Path(args.resultados) / f"{prefixo}_p{args.rotulo}")
+ 
+     videos_dev = oulu.ler_lista(Path(args.listas) / "Dev.txt")
+     videos_test = oulu.ler_lista(Path(args.listas) / "Test.txt")
+-    dev = ler_notas(args.resultados, args.protocolo, "dev", videos_dev)
+-    test = ler_notas(args.resultados, args.protocolo, "test", videos_test)
++    dev = ler_notas(args.resultados, args.rotulo, "dev", videos_dev)
++    test = ler_notas(args.resultados, args.rotulo, "test", videos_test)
+ 
+     decisoes = fusoes_de_notas(dev, test)
+     custo = {}
+@@ -362,7 +367,8 @@ def main():
+         decisoes.update(de_atributos)
+ 
+     resultados = {nome: avaliar_decisoes(d) | extra for nome, (d, extra) in decisoes.items()}
+-    texto = f"Protocolo {args.protocolo}\n{tabela(resultados)}"
++    titulo = f"3, dobra {args.dobra} (parcial)" if args.protocolo == 3 else args.rotulo
++    texto = f"Protocolo {titulo}\n{tabela(resultados)}"
+     for m, c in custo.items():
+         texto += (f"\n{m}: {c['parametros'] / 1e6:.1f} milh├Áes de par├ómetros, "
+                   f"{c['quadros_por_segundo']:.0f} quadros/s na extra├º├úo")
+@@ -371,7 +377,7 @@ def main():
+     saida.mkdir(parents=True, exist_ok=True)
+     (saida / "resultado.txt").write_text(texto + "\n", encoding="utf-8")
+     (saida / "resultado.json").write_text(json.dumps(
+-        {"protocolo": args.protocolo, "resultados": resultados, "custo": custo}, indent=2), encoding="utf-8")
++        {"protocolo": args.protocolo, "dobra": args.dobra, "resultados": resultados, "custo": custo}, indent=2), encoding="utf-8")
+     with open(saida / "decisoes_test.csv", "w", newline="", encoding="utf-8") as arquivo:
+         escritor = csv.writer(arquivo, lineterminator="\n")
+         escritor.writerow(["video", "tipo"] + [f"errou_{n}" for n in decisoes])
+Arquivos novos ainda fora do git:
+pipeline/preparar_p3.py
+treino/resumo_p3.py
+Python: Python 3.12.10
+torch 2.15.0+cu134 cuda 13.4 cudnn 92600
+torchvision 0.29.2+cu134 numpy 2.5.4 opencv 5.1.0
+placa NVIDIA GeForce RTX 3050 6GB Laptop GPU
+Thu Dec 10 09:20:56 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 617.42                 KMD Version: 617.42        CUDA UMD Version: 13.4     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3050 ...  WDDM  |   00000000:01:00.0  On |                  N/A |
+| N/A   57C    P8              8W /   95W |     758MiB /   6144MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            2484    C+G   ...\cef.win64\steamwebhelper.exe      N/A      |
+|    0   N/A  N/A            4656    C+G   ....0.4370.61\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A            7176    C+G   ...cord\app-1.0.9270\Discord.exe      N/A      |
+|    0   N/A  N/A           14800    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           18488    C+G   ...m Files (x86)\Steam\steam.exe      N/A      |
+|    0   N/A  N/A           18656    C+G   ...iles\Riot Vanguard\vgtray.exe      N/A      |
+|    0   N/A  N/A           19356    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           21440    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           23372    C+G   ...ows\System32\NahimicSvc64.exe      N/A      |
+|    0   N/A  N/A           23828    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A           24256    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           26916    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           27484    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
+|    0   N/A  N/A           29132    C+G   ...em_tray\lghub_system_tray.exe      N/A      |
+|    0   N/A  N/A           30364    C+G   ....0.4370.61\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           31536    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           32516    C+G   ...yb3d8bbwe\WindowsTerminal.exe      N/A      |
+|    0   N/A  N/A           32924    C+G   ...indows\System32\ShellHost.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+pip freeze:
+colorama==0.4.6
+filelock==4.2.4
+fsspec==2026.9.0
+ftfy==6.3.1
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+mpmath==1.3.0
+networkx==3.7
+numpy==2.5.4
+opencv-python==5.1.0.95
+pillow==13.0.0
+regex==2026.12.6
+setuptools==78.1.0
+sympy==1.14.0
+torch==2.15.0+cu134
+torchvision==0.29.2+cu134
+tqdm==4.70.1
+typing_extensions==4.16.0
+wcwidth==0.9.6

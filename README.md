@@ -2,6 +2,75 @@
 
 Projeto da disciplina de Segurança da Informação. Vamos usar a base **OULU-NPU** para estudar três algoritmos de leitura facial voltados a *anti-spoofing*: distinguir um rosto real de uma foto impressa ou de um vídeo reproduzido em uma tela.
 
+## Integrantes e tema
+
+| Integrante | RA |
+|---|---|
+| Enrique Reis Susin | 168640 |
+| João Pedro Andrade Carneiro | 168806 |
+| Lucas Castelani Gouveia | 168877 |
+
+**Tema:** Detecção de ataques de apresentação facial na OULU-NPU: avaliação e fusão de três métodos (LMFD-PAD, FLIP-V e SSAN-R).
+
+Segurança da Informação, 2º semestre de 2026, UNIFESP, Prof. Fábio Cappabianco.
+
+## Bases de dados e recursos externos
+
+Nada disso está neste repositório. Cada item vem da fonte abaixo.
+
+| Recurso | Para que serve | Como obter |
+|---|---|---|
+| **Base OULU-NPU** (vídeos, posição dos olhos e listas dos protocolos) | Treino e avaliação | Pedido com termo de uso (EULA) assinado, em https://sites.google.com/site/oulunpudatabase. **Não pode ser repassada** a quem não assinou. |
+| Código oficial do LMFD-PAD | Modelo do método 1 | https://github.com/meilfang/LMFD-PAD (submódulo em `externos/LMFD-PAD`) |
+| Código oficial do FLIP | Modelo do método 2 | https://github.com/koushiksrivats/FLIP (submódulo em `externos/FLIP`) |
+| Código oficial do SSAN | Modelo do método 3 | https://github.com/wangzhuo2019/SSAN (submódulo em `externos/SSAN`) |
+| Pesos pré-treinados no ImageNet (ResNet-50 e ResNet-18) | Ponto de partida do LMFD-PAD e do SSAN-R | Baixados automaticamente pelo `torchvision` na primeira execução: https://pytorch.org/vision/stable/models.html |
+| Pesos do CLIP ViT-B/16 (cerca de 330 MB) | Ponto de partida do FLIP-V | Baixados automaticamente na primeira execução, a partir do repositório oficial do CLIP: https://github.com/openai/CLIP |
+| PyTorch com CUDA | Treino na placa de vídeo | https://pytorch.org/get-started/locally/ |
+
+A posição dos olhos usada para recortar o rosto já vem com a base (detectada pelos autores com dlib); não é preciso nenhum detector extra.
+
+## Como usar
+
+O passo a passo completo, com os problemas comuns, está no [guia do treino](GUIA_TREINO.md). Resumo:
+
+**Requisitos:** Python 3 (usamos o 3.12), placa NVIDIA com pelo menos 4 GB (usamos uma RTX 3050 de 6 GB), internet na primeira execução e cerca de 105 GB livres se a base for extraída dos `.tar`. Testado no Windows; os comandos funcionam igual no Linux, trocando `\` por `/`.
+
+1. **Baixar o código, com os repositórios oficiais:**
+   ```
+   git clone --recursive https://github.com/LucasCG18/seguranca-da-informacao
+   cd seguranca-da-informacao
+   ```
+2. **Instalar:** criar um ambiente virtual, instalar o PyTorch com CUDA pelo site acima e depois
+   ```
+   pip install -r pipeline/requirements.txt -r treino/requirements.txt -r analise/requirements.txt
+   python -m unittest discover -s pipeline/testes
+   ```
+3. **Obter a base OULU-NPU** pelo termo de uso (tabela acima) e **preparar os quadros** (10 por vídeo, rosto recortado em 256×256). Com a base em `.tar` dentro de `oulu/`, sem descompactar:
+   ```
+   python pipeline/extrair_de_tar.py --tar oulu/Train_files.tar --listas oulu/Protocols/Protocol_1 oulu/Protocols/Protocol_2 --saida saidas
+   python pipeline/extrair_de_tar.py --tar oulu/Dev_files.tar  --listas oulu/Protocols/Protocol_1 oulu/Protocols/Protocol_2 --saida saidas
+   python pipeline/extrair_de_tar.py --tar oulu/Test_files.tar --listas oulu/Protocols/Protocol_1 oulu/Protocols/Protocol_2 --saida saidas
+   python pipeline/preparar.py --listas oulu/Protocols/Protocol_1 --protocolo 1 --saida saidas
+   python pipeline/preparar.py --listas oulu/Protocols/Protocol_2 --protocolo 2 --saida saidas
+   ```
+   Com os vídeos já descompactados, ver [`pipeline/README.md`](pipeline/README.md).
+4. **Treinar e avaliar cada método** (um comando por método e protocolo; troque `1` por `2` para o Protocolo II):
+   ```
+   python treino/lmfd_pad.py --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1
+   python treino/flip_v.py   --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1
+   python treino/ssan_r.py   --dados saidas --protocolo 1 --listas oulu/Protocols/Protocol_1
+   ```
+   Para um teste rápido antes, acrescente `--max-lotes 30 --epocas 1`. Os resultados saem em `resultados/<método>_p<protocolo>/` (`resultado.txt` tem APCER, BPCER e ACER).
+5. **Fundir os três métodos** (precisa dos `melhor.pth` dos seis treinos):
+   ```
+   python treino/fusao.py --protocolo 1 --listas oulu/Protocols/Protocol_1 --dados saidas
+   python treino/fusao.py --protocolo 2 --listas oulu/Protocols/Protocol_2 --dados saidas
+   ```
+6. **Gerar as tabelas e os gráficos** da análise: `python analise/gerar_analise.py` (resultado em `analise/`).
+
+Detalhes de cada etapa: [`pipeline/`](pipeline/README.md), [`treino/`](treino/README.md), [fusão](treino/fusao.md), [`analise/`](analise/README.md) e [Protocolo III exploratório](PROTOCOLO_3.md).
+
 ## Objetivos
 
 1. Implementar **3 métodos recentes**: LMFD-PAD, FLIP-V e SSAN-R.
@@ -98,10 +167,10 @@ Separa o que a imagem mostra (**conteúdo**) das características visuais ligada
 |---|---|---|
 | LBP de cor (*baseline*, fora dos três) | 12,9 | 14,6 |
 | LMFD-PAD | 1,5 | 2,0 |
-| FLIP-V | sem resultado consultado | |
-| SSAN-R | sem resultado consultado | |
+| FLIP-V | sem resultado publicado | |
+| SSAN-R | sem resultado publicado | |
 
-**Pendente:** a busca dos números publicados do FLIP-V e do SSAN-R e a comparação com os nossos ficam para uma próxima etapa.
+Os artigos do FLIP-V e do SSAN-R só avaliam entre bases diferentes; não encontramos números deles nos protocolos internos da OULU-NPU. A comparação completa com a literatura está no relatório.
 
 São números dos próprios autores; nossa reprodução pode ficar diferente.
 
@@ -183,7 +252,7 @@ Situação dos dados para cada item. Marcado = os números ou o material já est
 - [x] Acertos e erros separados por tipo de ataque, impressora, tela, celular e sessão: `analise/tabelas/erro_por_condicao.csv` e figuras 02 e 03
 - [ ] Exemplos de falha, com explicação provável (iluminação, reflexo, desfoque, moiré, pose, falha na detecção dos olhos): os vídeos errados estão em `erros.csv`, mas os quadros só podem ser vistos na máquina de quem tem a base, porque o termo de uso não permite publicar rostos
 - [x] Custo: tempo por vídeo e tamanho do modelo: `analise/tabelas/custo.csv`
-- [ ] Limitações e comparação com a literatura: as limitações estão em `analise/README.md` e em `PROTOCOLO_3.md`; a comparação com a literatura está pendente
+- [x] Limitações e comparação com a literatura: as limitações estão em `analise/README.md` e em `PROTOCOLO_3.md`; a comparação com a literatura está no relatório
 
 ## Fusão dos três métodos
 
